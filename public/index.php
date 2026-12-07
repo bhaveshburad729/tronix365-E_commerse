@@ -260,10 +260,34 @@ function loadCatalogCategories($pdo, $apiUrl) {
     return array_values(array_unique($cats));
 }
 
+function loadCatalogBlogs($pdo, $apiUrl) {
+    if ($pdo) {
+        try {
+            $stmt = $pdo->query("SELECT slug, title, summary, cover_image, category, author_name, updated_at, created_at FROM blog_posts WHERE is_published = TRUE AND status = 'published' ORDER BY created_at DESC");
+            $rows = $stmt->fetchAll();
+            if (is_array($rows)) {
+                return $rows;
+            }
+        } catch (Throwable $e) {
+            // Fall through to API fallback
+        }
+    }
+    $response = fetchUrl("$apiUrl/blogs?limit=50", 5.0);
+    if ($response) {
+        $decoded = json_decode($response, true);
+        $posts = isset($decoded['posts']) && is_array($decoded['posts']) ? $decoded['posts'] : (is_array($decoded) ? $decoded : []);
+        return array_values(array_filter($posts, function ($p) {
+            return !empty($p['slug']) && (!isset($p['is_published']) || $p['is_published'] !== false);
+        }));
+    }
+    return [];
+}
+
 // DYNAMIC SITEMAP INTERCEPTION (Queries Neon DB directly to avoid Render timeouts)
 if ($path === 'sitemap.xml') {
     header("Content-Type: application/xml; charset=utf-8");
     $products = loadCatalogProducts($pdo, $apiUrl);
+    $blogs = loadCatalogBlogs($pdo, $apiUrl);
     
     $staticRoutes = ['', '/shop', '/categories', '/blogs', '/tower-orders', '/about', '/contact', '/terms', '/privacy', '/return-refund'];
     $categoryRoutes = loadCatalogCategories($pdo, $apiUrl);
@@ -279,6 +303,14 @@ if ($path === 'sitemap.xml') {
     
     foreach ($categoryRoutes as $r) {
         $xml .= "  <url>\n    <loc>$baseUrl$r</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>\n";
+    }
+
+    foreach ($blogs as $b) {
+        $bSlug = trim((string)($b['slug'] ?? ''));
+        if ($bSlug !== '') {
+            $lastmod = !empty($b['updated_at']) ? substr((string)$b['updated_at'], 0, 10) : date('Y-m-d');
+            $xml .= "  <url>\n    <loc>" . xmlEscapeStr("$baseUrl/blog/$bSlug") . "</loc>\n    <lastmod>$lastmod</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n";
+        }
     }
     
     foreach ($products as $p) {
@@ -495,7 +527,41 @@ if ($cleanPath === '/e-commerse' || $cleanPath === '/e-commerse/') {
 $extraHead = "";
 $ssrBody = "";
 
-function buildProductSsrBody($product, $baseUrl, $canonicalUrl, $imageUrl, $descRaw, $sku) {
+function loadRelatedSsrProducts($pdo, $category, $excludeId, $limit = 6) {
+    $related = [];
+    if ($pdo && $category !== '') {
+        try {
+            $stmt = $pdo->prepare("SELECT id, title, price FROM products WHERE category = :cat AND id != :eid AND COALESCE(is_price_pending, FALSE) = FALSE AND price > 0 ORDER BY id DESC LIMIT :lim");
+            $stmt->bindValue(':cat', $category, PDO::PARAM_STR);
+            $stmt->bindValue(':eid', (int)$excludeId, PDO::PARAM_INT);
+            $stmt->bindValue(':lim', (int)$limit, PDO::PARAM_INT);
+            $stmt->execute();
+            $rows = $stmt->fetchAll();
+            if (is_array($rows) && !empty($rows)) {
+                return $rows;
+            }
+        } catch (Throwable $e) {
+            $related = [];
+        }
+    }
+    $jsonPath = __DIR__ . '/products_metadata.json';
+    if (file_exists($jsonPath)) {
+        $data = json_decode(file_get_contents($jsonPath), true);
+        if (is_array($data)) {
+            $catSlug = phpNormalize($category);
+            foreach ($data as $item) {
+                if ((int)($item['id'] ?? 0) === (int)$excludeId) continue;
+                if ($catSlug !== '' && phpNormalize($item['category'] ?? '') !== $catSlug) continue;
+                if (empty($item['title']) || (float)($item['price'] ?? 0) <= 0) continue;
+                $related[] = $item;
+                if (count($related) >= $limit) break;
+            }
+        }
+    }
+    return $related;
+}
+
+function buildProductSsrBody($product, $baseUrl, $canonicalUrl, $imageUrl, $descRaw, $sku, $relatedProducts = []) {
     $name = escapeMeta($product['title'] ?? '');
     $cat = trim((string)($product['category'] ?? 'Electronics')) ?: 'Electronics';
     $catSlug = phpNormalize($cat);
@@ -539,10 +605,83 @@ function buildProductSsrBody($product, $baseUrl, $canonicalUrl, $imageUrl, $desc
         }
     }
 
+    if (!empty($relatedProducts)) {
+        $relItems = '';
+        foreach ($relatedProducts as $rp) {
+            $rTitle = trim((string)($rp['title'] ?? ''));
+            $rSlug = phpNormalize($rTitle);
+            if ($rSlug === '') continue;
+            $rPrice = isset($rp['price']) ? ' — &#8377;' . number_format((float)$rp['price'], 2, '.', '') : '';
+            $relItems .= "    <li><a href=\"" . escapeMeta("$baseUrl/product/$rSlug") . "\">" . escapeMeta($rTitle) . "$rPrice</a></li>\n";
+        }
+        if ($relItems !== '') {
+            $html .= "  <section><h2>Related " . escapeMeta($cat) . " Components</h2><ul>\n$relItems  </ul></section>\n";
+        }
+    }
+
     $html .= "  <section><h2>Delivery &amp; Returns</h2><p>Next-day delivery in Pune (411xxx). Express delivery across India in 2–5 business days. 5-day return policy.</p></section>\n"
         . "  <p><a href=\"" . escapeMeta($canonicalUrl) . "\">$name</a> | <a href=\"" . escapeMeta("$baseUrl/shop") . "\">Browse All Components</a></p>\n"
         . "</main>";
     return $html;
+}
+
+function buildBlogListSsrBody($baseUrl, $blogs) {
+    $itemsHtml = '';
+    foreach (array_slice($blogs, 0, 40) as $b) {
+        $bSlug = trim((string)($b['slug'] ?? ''));
+        $bTitle = trim((string)($b['title'] ?? ''));
+        if ($bSlug === '' || $bTitle === '') continue;
+        $bSummary = trim((string)($b['summary'] ?? ''));
+        $summaryHtml = $bSummary !== '' ? ' — ' . escapeMeta(substr($bSummary, 0, 140)) : '';
+        $itemsHtml .= "    <li><a href=\"" . escapeMeta("$baseUrl/blog/$bSlug") . "\">" . escapeMeta($bTitle) . "</a>$summaryHtml</li>\n";
+    }
+    $listHtml = $itemsHtml !== '' ? "  <section><h2>Published Guides &amp; Tutorials</h2><ul>\n$itemsHtml  </ul></section>\n" : '';
+    return "<main style=\"background:#09090b;color:#f4f4f5;font-family:system-ui,sans-serif;padding:24px;max-width:1100px;margin:0 auto;\">\n"
+        . "  <nav><a href=\"" . escapeMeta("$baseUrl/") . "\">Home</a> | <a href=\"" . escapeMeta("$baseUrl/shop") . "\">Shop</a> | <a href=\"" . escapeMeta("$baseUrl/categories") . "\">Categories</a></nav>\n"
+        . "  <h1>Tronix365 Engineering &amp; Tech Blog</h1>\n"
+        . "  <p>Hardware tutorials, ESP32 &amp; Arduino guides, wiring schematics, and IoT project walkthroughs.</p>\n"
+        . $listHtml
+        . "</main>";
+}
+
+function buildBlogSsrBody($post, $baseUrl, $canonicalUrl) {
+    $bTitle = escapeMeta($post['title'] ?? '');
+    $bSummary = escapeMeta($post['summary'] ?? '');
+    $bAuthor = escapeMeta($post['author_name'] ?? 'Tronix365 Team');
+    $bCategory = escapeMeta($post['category'] ?? 'Tutorials');
+    $rawContent = strip_tags((string)($post['content'] ?? ''));
+    $cleanBody = escapeMeta(preg_replace('/\s+/', ' ', html_entity_decode($rawContent, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+    $cleanBody = substr($cleanBody, 0, 4000);
+
+    $componentsHtml = '';
+    $components = $post['components_used'] ?? null;
+    if (is_string($components)) {
+        $components = json_decode($components, true);
+    }
+    if (is_array($components) && !empty($components)) {
+        $compLinks = '';
+        foreach ($components as $comp) {
+            $cName = trim((string)($comp['name'] ?? ($comp['title'] ?? '')));
+            if ($cName === '') continue;
+            $cSlug = !empty($comp['slug']) ? trim((string)$comp['slug']) : phpNormalize($cName);
+            $compLinks .= "    <li><a href=\"" . escapeMeta("$baseUrl/product/$cSlug") . "\">" . escapeMeta($cName) . "</a></li>\n";
+        }
+        if ($compLinks !== '') {
+            $componentsHtml = "  <section><h2>Components Used in This Guide</h2><ul>\n$compLinks  </ul></section>\n";
+        }
+    }
+
+    return "<main style=\"background:#09090b;color:#f4f4f5;font-family:system-ui,sans-serif;padding:24px;max-width:960px;margin:0 auto;\">\n"
+        . "  <nav aria-label=\"Breadcrumb\"><a href=\"" . escapeMeta("$baseUrl/") . "\">Home</a> &gt; <a href=\"" . escapeMeta("$baseUrl/blogs") . "\">Blogs</a> &gt; <span>$bTitle</span></nav>\n"
+        . "  <article>\n"
+        . "    <h1>$bTitle</h1>\n"
+        . "    <p><strong>Category:</strong> $bCategory | <strong>Author:</strong> $bAuthor</p>\n"
+        . ($bSummary !== '' ? "    <p>$bSummary</p>\n" : '')
+        . ($cleanBody !== '' ? "    <div><p>$cleanBody</p></div>\n" : '')
+        . $componentsHtml
+        . "  </article>\n"
+        . "  <p><a href=\"" . escapeMeta($canonicalUrl) . "\">$bTitle</a> | <a href=\"" . escapeMeta("$baseUrl/shop") . "\">Shop Electronic Components</a></p>\n"
+        . "</main>";
 }
 
 function loadFastSsrProducts($pdo) {
@@ -958,7 +1097,8 @@ if (preg_match('/^product\/([a-zA-Z0-9_-]+)$/', $path, $matches)) {
         
         $extraHead .= "\n<script type=\"application/ld+json\">" . json_encode($productSchema) . "</script>";
         $extraHead .= "\n<script type=\"application/ld+json\">" . json_encode($breadcrumbSchema) . "</script>";
-        $ssrBody = buildProductSsrBody($product, $baseUrl, $url, $image, $descRaw, $sku);
+        $relatedProducts = loadRelatedSsrProducts($pdo, $product['category'] ?? '', $product['id'] ?? 0, 6);
+        $ssrBody = buildProductSsrBody($product, $baseUrl, $url, $image, $descRaw, $sku, $relatedProducts);
     } else {
         // Product Not Found -> True HTTP 404 status (prevents Soft 404 in Search Console)
         http_response_code(404);
@@ -1142,12 +1282,89 @@ if (preg_match('/^product\/([a-zA-Z0-9_-]+)$/', $path, $matches)) {
     $url = "$baseUrl/blogs";
     $title = "Engineering & Tech Blog | Hardware Tutorials & IoT Guides | Tronix365";
     $description = "Deep dive electronics tutorials, Raspberry Pi & ESP32 guides, circuit schematics, pinouts, and hardware reviews written by engineers at Tronix365.";
+    $ssrBody = buildBlogListSsrBody($baseUrl, loadCatalogBlogs($pdo, $apiUrl));
 } else if (preg_match('/^blog\/([a-zA-Z0-9_-]+)$/', $path, $matches)) {
     $blogSlug = $matches[1];
-    $url = "$baseUrl/blog/$blogSlug";
-    $readableBlog = ucwords(str_replace('-', ' ', $blogSlug));
-    $title = "$readableBlog | Engineering Guide | Tronix365";
-    $description = "Read our comprehensive engineering tutorial on $readableBlog with circuit diagrams and code implementation at Tronix365.";
+    $blogPost = null;
+    if ($pdo) {
+        try {
+            $stmt = $pdo->prepare("SELECT * FROM blog_posts WHERE slug = :slug AND is_published = TRUE AND status = 'published' LIMIT 1");
+            $stmt->execute(['slug' => $blogSlug]);
+            $blogPost = $stmt->fetch();
+        } catch (Throwable $e) {
+            $blogPost = null;
+        }
+    }
+    if (!$blogPost) {
+        $blogRes = fetchUrl("$apiUrl/blogs/" . rawurlencode($blogSlug), 5.0);
+        if ($blogRes) {
+            $decodedBlog = json_decode($blogRes, true);
+            if (is_array($decodedBlog) && !empty($decodedBlog['title'])) {
+                $blogPost = $decodedBlog;
+            }
+        }
+    }
+
+    if ($blogPost) {
+        $canonicalBlogSlug = trim((string)($blogPost['slug'] ?? $blogSlug));
+        $url = "$baseUrl/blog/$canonicalBlogSlug";
+        $ogType = "article";
+        $rawBlogTitle = trim((string)($blogPost['meta_title'] ?: $blogPost['title']));
+        $title = escapeMeta($rawBlogTitle) . " | Tronix365";
+        $rawBlogSummary = trim((string)($blogPost['meta_description'] ?: ($blogPost['summary'] ?? '')));
+        if ($rawBlogSummary === '') {
+            $rawBlogSummary = substr(strip_tags((string)($blogPost['content'] ?? '')), 0, 160);
+        }
+        $description = escapeMeta(substr($rawBlogSummary, 0, 160));
+        $coverImg = resolveFeedImageUrl($blogPost['cover_image'] ?? '', $apiUrl);
+        if ($coverImg) {
+            $image = $coverImg;
+        }
+
+        $articleSchema = [
+            "@context" => "https://schema.org",
+            "@type" => "Article",
+            "headline" => escapeMeta($blogPost['title']),
+            "description" => $description,
+            "image" => $image,
+            "mainEntityOfPage" => ["@type" => "WebPage", "@id" => $url],
+            "author" => [
+                "@type" => "Person",
+                "name" => escapeMeta($blogPost['author_name'] ?? 'Tronix365 Team')
+            ],
+            "publisher" => [
+                "@type" => "Organization",
+                "name" => "Tronix365",
+                "logo" => ["@type" => "ImageObject", "url" => "$baseUrl/Tronix3650final_circular.png"]
+            ]
+        ];
+        if (!empty($blogPost['created_at'])) {
+            $articleSchema["datePublished"] = substr((string)$blogPost['created_at'], 0, 10);
+        }
+        if (!empty($blogPost['updated_at'])) {
+            $articleSchema["dateModified"] = substr((string)$blogPost['updated_at'], 0, 10);
+        }
+
+        $blogBreadcrumb = [
+            "@context" => "https://schema.org",
+            "@type" => "BreadcrumbList",
+            "itemListElement" => [
+                ["@type" => "ListItem", "position" => 1, "name" => "Home", "item" => "$baseUrl/"],
+                ["@type" => "ListItem", "position" => 2, "name" => "Blogs", "item" => "$baseUrl/blogs"],
+                ["@type" => "ListItem", "position" => 3, "name" => escapeMeta($blogPost['title']), "item" => $url],
+            ]
+        ];
+        $extraHead .= "\n<script type=\"application/ld+json\">" . json_encode($articleSchema) . "</script>";
+        $extraHead .= "\n<script type=\"application/ld+json\">" . json_encode($blogBreadcrumb) . "</script>";
+        $ssrBody = buildBlogSsrBody($blogPost, $baseUrl, $url);
+    } else {
+        http_response_code(404);
+        $title = "Article Not Found | Tronix365";
+        $description = "The requested engineering article could not be found at Tronix365.";
+        $robotsDirective = "noindex, follow";
+        $includeCanonical = false;
+        $ssrBody = "<main style=\"background:#09090b;color:#f4f4f5;font-family:system-ui,sans-serif;padding:24px;max-width:900px;margin:0 auto;\"><h1>Article Not Found</h1><p>" . escapeMeta($description) . "</p><p><a href=\"" . escapeMeta("$baseUrl/blogs") . "\">Browse All Guides</a></p></main>";
+    }
 } else if ($path === 'about') {
     $url = "$baseUrl/about";
     $title = "About Us | Tronix365";
