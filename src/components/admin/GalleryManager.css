@@ -16,11 +16,12 @@
     min-height: 0;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, .12);
+    border: 2px solid #c4b5fd;
+    border-bottom-color: #7c3aed;
     border-radius: 9px;
     background: #111827;
-    box-shadow: 0 5px 16px rgba(0, 0, 0, .24);
-    transition: border-color .18s, box-shadow .18s, opacity .18s;
+    box-shadow: 0 3px 0 #6d28d9, 0 8px 19px rgba(139, 92, 246, .25), inset 0 1px 0 rgba(255,255,255,.75);
+    transition: border-color .18s, box-shadow .18s, opacity .18s, transform .18s;
     cursor: grab;
     touch-action: pan-y;
 }
@@ -30,7 +31,7 @@
 .gallery-manager-tile[data-size="medium"] { grid-column: span 4; grid-row: span 6; }
 .gallery-manager-tile[data-size="large"] { grid-column: span 6; grid-row: span 9; }
 .gallery-manager-tile.is-dragging { opacity: .35; }
-.gallery-manager-tile.is-drop-target { border-color: #a78bfa; box-shadow: 0 0 0 2px rgba(167, 139, 250, .4); }
+.gallery-manager-tile.is-drop-target { border-color: #ede9fe; box-shadow: 0 0 0 3px rgba(167, 139, 250, .52), 0 5px 0 #6d28d9, 0 12px 24px rgba(139, 92, 246, .35); transform: translateY(-2px); }
 
 .gallery-manager-image { position: relative; min-height: 0; flex: 1; overflow: hidden; background: #293246; cursor: zoom-in; }
 .gallery-manager-image:focus-visible { outline: 2px solid #c4b5fd; outline-offset: -3px; }
