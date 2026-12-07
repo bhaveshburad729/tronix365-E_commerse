@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowDown, ArrowUp, CheckCircle2, GripVertical, Images, LoaderCircle, SlidersHorizontal, UploadCloud, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, GripVertical, Images, LoaderCircle, Maximize2, SlidersHorizontal, UploadCloud, X } from 'lucide-react';
 import client from '../../api/client';
 import { getImageUrl } from '../../utils/imageUtils';
 import './GalleryManager.css';
@@ -28,6 +28,7 @@ const GalleryManager = () => {
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
     const [adjustingIndex, setAdjustingIndex] = useState(null);
     const pointerOrigin = useRef(null);
+    const resizeOrigin = useRef(null);
 
     useEffect(() => {
         client.get('/admin/gallery')
@@ -99,6 +100,7 @@ const GalleryManager = () => {
 
     const startPhotoPan = (event) => {
         if (event.button !== 0 || adjustingIndex === null) return;
+        if (event.target.closest('.gallery-adjust-resize-handle')) return;
         const frame = event.currentTarget;
         frame.setPointerCapture(event.pointerId);
         pointerOrigin.current = {
@@ -114,10 +116,36 @@ const GalleryManager = () => {
 
     const movePhotoPan = (event) => {
         const origin = pointerOrigin.current;
-        if (!origin || origin.pointerId !== event.pointerId || adjustingIndex === null) return;
+        if (resizeOrigin.current || !origin || origin.pointerId !== event.pointerId || adjustingIndex === null) return;
         const position_x = Math.max(0, Math.min(100, origin.positionX - ((event.clientX - origin.clientX) / origin.width) * 100));
         const position_y = Math.max(0, Math.min(100, origin.positionY - ((event.clientY - origin.clientY) / origin.height) * 100));
         updatePhoto(adjustingIndex, { position_x, position_y });
+    };
+
+    const startPhotoResize = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        event.currentTarget.setPointerCapture(event.pointerId);
+        resizeOrigin.current = {
+            pointerId: event.pointerId,
+            clientX: event.clientX,
+            clientY: event.clientY,
+            zoom: photos[adjustingIndex]?.zoom || 1,
+        };
+    };
+
+    const movePhotoResize = (event) => {
+        const origin = resizeOrigin.current;
+        if (!origin || origin.pointerId !== event.pointerId || adjustingIndex === null) return;
+        const change = ((event.clientX - origin.clientX) + (event.clientY - origin.clientY)) / 220;
+        const zoom = Math.max(1, Math.min(3, origin.zoom + change));
+        updatePhoto(adjustingIndex, { zoom });
+    };
+
+    const closePhotoEditor = () => {
+        setAdjustingIndex(null);
+        pointerOrigin.current = null;
+        resizeOrigin.current = null;
     };
 
     const saveGallery = async (event) => {
@@ -224,6 +252,10 @@ const GalleryManager = () => {
                             data-size={photo.size || 'medium'}
                             draggable={!saving}
                             onDragStart={(event) => {
+                                if (event.target.closest('button')) {
+                                    event.preventDefault();
+                                    return;
+                                }
                                 event.dataTransfer.effectAllowed = 'move';
                                 event.dataTransfer.setData('text/plain', String(index));
                                 setDraggedIndex(index);
@@ -239,7 +271,20 @@ const GalleryManager = () => {
                             }}
                             onDragEnd={() => { setDraggedIndex(null); setDragOverIndex(null); }}
                         >
-                            <div className="gallery-manager-image">
+                            <div
+                                className="gallery-manager-image"
+                                role="button"
+                                tabIndex={0}
+                                onClick={() => setAdjustingIndex(index)}
+                                onKeyDown={(event) => {
+                                    if (event.key === 'Enter' || event.key === ' ') {
+                                        event.preventDefault();
+                                        setAdjustingIndex(index);
+                                    }
+                                }}
+                                aria-label={`Open photo ${index + 1} to adjust its framing`}
+                                title="Click to open and adjust this photo"
+                            >
                                 <img
                                     src={photo.local ? photo.url : getImageUrl(photo.url)}
                                     alt={photo.caption || `Photo ${index + 1}`}
@@ -247,6 +292,7 @@ const GalleryManager = () => {
                                 />
                                 <span className="gallery-manager-number">{String(index + 1).padStart(2, '0')}</span>
                                 <span className="gallery-manager-grip" aria-hidden="true"><GripVertical size={18} /></span>
+                                <span className="gallery-manager-open-hint">Click image to edit</span>
                             </div>
                             <div className="gallery-manager-controls">
                                 <button type="button" className="gallery-manager-adjust" onClick={() => setAdjustingIndex(index)} title={`Adjust photo ${index + 1}`} aria-label={`Adjust photo ${index + 1}`}><SlidersHorizontal size={14} /></button>
@@ -328,11 +374,18 @@ const GalleryManager = () => {
         )}
 
         {adjustingIndex !== null && photos[adjustingIndex] && (
-            <div className="gallery-adjust-backdrop" role="dialog" aria-modal="true" aria-label={`Adjust photo ${adjustingIndex + 1}`} onClick={() => { setAdjustingIndex(null); pointerOrigin.current = null; }}>
+            <div className="gallery-adjust-backdrop" role="dialog" aria-modal="true" aria-label={`Adjust photo ${adjustingIndex + 1}`} onClick={closePhotoEditor}>
                 <section className="gallery-adjust-window" onClick={(event) => event.stopPropagation()}>
                     <div className="gallery-adjust-toolbar">
-                        <div><strong>Adjust photo {String(adjustingIndex + 1).padStart(2, '0')}</strong><span>Drag the image inside the frame to position it</span></div>
-                        <button type="button" onClick={() => { setAdjustingIndex(null); pointerOrigin.current = null; }} aria-label="Close photo adjustment"><X size={20} /></button>
+                        <div><strong>Adjust photo {String(adjustingIndex + 1).padStart(2, '0')}</strong><span>Drag the photo to position it. Drag the corner handle to resize.</span></div>
+                        <div className="gallery-adjust-toolbar-actions">
+                            <div className="gallery-adjust-order">
+                                <button type="button" disabled={adjustingIndex === 0} onClick={() => { movePhoto(adjustingIndex, adjustingIndex - 1); setAdjustingIndex(adjustingIndex - 1); }} aria-label="Move photo earlier"><ArrowLeft size={16} /></button>
+                                <span>{adjustingIndex + 1} / {photos.length}</span>
+                                <button type="button" disabled={adjustingIndex === photos.length - 1} onClick={() => { movePhoto(adjustingIndex, adjustingIndex + 1); setAdjustingIndex(adjustingIndex + 1); }} aria-label="Move photo later"><ArrowRight size={16} /></button>
+                            </div>
+                            <button type="button" onClick={closePhotoEditor} aria-label="Close photo adjustment"><X size={20} /></button>
+                        </div>
                     </div>
                     <div
                         className="gallery-adjust-stage"
@@ -347,8 +400,27 @@ const GalleryManager = () => {
                             style={{ objectFit: photos[adjustingIndex].fit || 'contain', objectPosition: `${photos[adjustingIndex].position_x ?? 50}% ${photos[adjustingIndex].position_y ?? 50}%`, transform: `scale(${photos[adjustingIndex].zoom || 1})` }}
                         />
                         <span>Drag to frame · {photos[adjustingIndex].fit === 'cover' ? 'Fill frame' : 'Full image'}</span>
+                        <button
+                            type="button"
+                            className="gallery-adjust-resize-handle"
+                            title="Drag to resize or zoom the photo"
+                            aria-label="Drag to resize or zoom the photo"
+                            onPointerDown={startPhotoResize}
+                            onPointerMove={movePhotoResize}
+                            onPointerUp={() => { resizeOrigin.current = null; }}
+                            onPointerCancel={() => { resizeOrigin.current = null; }}
+                        ><Maximize2 size={17} /></button>
                     </div>
                     <div className="gallery-adjust-options">
+                        <div className="gallery-adjust-size-row">
+                            <span>Grid tile size</span>
+                            <div className="gallery-manager-size-group" role="group" aria-label="Grid tile size">
+                                {['small', 'medium', 'large'].map((size) => (
+                                    <button key={size} type="button" aria-pressed={(photos[adjustingIndex].size || 'medium') === size} onClick={() => setPhotoSize(adjustingIndex, size)} title={`${size[0].toUpperCase()}${size.slice(1)} grid size`}>{size[0].toUpperCase()}</button>
+                                ))}
+                            </div>
+                            <span>{photos[adjustingIndex].size || 'medium'}</span>
+                        </div>
                         <div className="gallery-adjust-fit" role="group" aria-label="Image fit">
                             <button type="button" aria-pressed={(photos[adjustingIndex].fit || 'contain') === 'contain'} onClick={() => updatePhoto(adjustingIndex, { fit: 'contain' })}>Show full photo</button>
                             <button type="button" aria-pressed={photos[adjustingIndex].fit === 'cover'} onClick={() => updatePhoto(adjustingIndex, { fit: 'cover' })}>Fill frame</button>
@@ -357,7 +429,7 @@ const GalleryManager = () => {
                             <input type="range" min="1" max="3" step="0.05" value={photos[adjustingIndex].zoom || 1} onChange={(event) => updatePhoto(adjustingIndex, { zoom: Number(event.target.value) })} />
                         </label>
                         <p>“Show full photo” keeps the whole image visible. Choose “Fill frame” and drag to select which part appears.</p>
-                        <button type="button" className="gallery-adjust-done" onClick={() => { setAdjustingIndex(null); pointerOrigin.current = null; }}>Done</button>
+                        <button type="button" className="gallery-adjust-done" onClick={closePhotoEditor}>Done</button>
                     </div>
                 </section>
             </div>
