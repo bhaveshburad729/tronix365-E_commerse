@@ -109,18 +109,41 @@ const GalleryManager = () => {
         setSelectedPhotos(allSelected ? new Set() : new Set(photos.map((photo) => photo.url)));
     };
 
-    const deleteSelectedPhotos = () => {
+    const deleteSelectedPhotos = async () => {
         const count = photos.filter((photo) => selectedPhotos.has(photo.url)).length;
-        if (!count || !window.confirm(`Remove ${count} selected photo${count === 1 ? '' : 's'} from this gallery? Save the gallery to publish the change.`)) return;
+        if (!count || !window.confirm(`Remove ${count} selected photo${count === 1 ? '' : 's'} from this gallery now?`)) return;
         const removedIndexes = new Set(photos.flatMap((photo, index) => selectedPhotos.has(photo.url) ? [index] : []));
-        setPhotos((current) => current.filter((photo) => !selectedPhotos.has(photo.url)));
-        if (selectedFiles.length) setSelectedFiles((current) => current.filter((_, index) => !removedIndexes.has(index)));
-        if (adjustingIndex !== null) {
-            if (removedIndexes.has(adjustingIndex)) closePhotoEditor();
-            else setAdjustingIndex((index) => index - [...removedIndexes].filter((removedIndex) => removedIndex < index).length);
+        const nextPhotos = photos.filter((photo) => !selectedPhotos.has(photo.url));
+        const applyRemoval = (next) => {
+            setPhotos(next);
+            setSelectedFiles((current) => current.filter((_, index) => !removedIndexes.has(index)));
+            if (adjustingIndex !== null) {
+                if (removedIndexes.has(adjustingIndex)) closePhotoEditor();
+                else setAdjustingIndex((index) => index - [...removedIndexes].filter((removedIndex) => removedIndex < index).length);
+            }
+            setSelectedPhotos(new Set());
+        };
+
+        if (selectedFiles.length) {
+            applyRemoval(nextPhotos);
+            toast.success(`${count} photo${count === 1 ? '' : 's'} removed from the draft. Publish to save.`);
+            return;
         }
-        setSelectedPhotos(new Set());
-        toast.success(`${count} photo${count === 1 ? '' : 's'} removed. Publish to apply the change.`);
+
+        setSaving(true);
+        setUploadProgress('Removing selected photos…');
+        try {
+            const payloadPhotos = nextPhotos.map(({ url, caption, size, fit, zoom, position_x, position_y }) => ({ url, caption, size, fit, zoom, position_x, position_y }));
+            const { data } = await client.put('/admin/gallery', { title: title.trim(), subtitle: subtitle.trim(), photos: payloadPhotos });
+            applyRemoval(data.session?.photos || nextPhotos);
+            toast.success(`${count} photo${count === 1 ? '' : 's'} deleted from the gallery.`);
+        } catch (error) {
+            console.error('Gallery photo deletion failed:', error);
+            toast.error(error.response?.data?.detail || error.message || 'Could not delete the selected photos');
+        } finally {
+            setSaving(false);
+            setUploadProgress('');
+        }
     };
 
     const updatePhoto = (index, updates) => {
@@ -271,7 +294,7 @@ const GalleryManager = () => {
                 <div className="flex flex-wrap items-center gap-2">
                     {photos.length > 0 && <>
                         <label className="gallery-manager-select-all"><input type="checkbox" checked={photos.every((photo) => selectedPhotos.has(photo.url))} onChange={toggleSelectAll} aria-label="Select all gallery photos" />Select all</label>
-                        {selectedPhotos.size > 0 && <button type="button" onClick={deleteSelectedPhotos} disabled={saving} className="gallery-manager-delete-selected"><Trash2 size={16} />Delete selected ({selectedPhotos.size})</button>}
+                        {selectedPhotos.size > 0 && <button type="button" onClick={deleteSelectedPhotos} disabled={saving} className="gallery-manager-delete-selected"><Trash2 size={16} />{saving ? 'Deleting…' : `Delete selected (${selectedPhotos.size})`}</button>}
                     </>}
                     <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-400/40 bg-violet-500/10 px-4 py-2.5 text-sm font-bold text-violet-200 transition-colors hover:bg-violet-500/20">
                         <UploadCloud size={17} /> {photos.length ? 'Choose 18 new photos' : 'Choose 18 photos'}
