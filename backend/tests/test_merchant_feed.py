@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from database import Base, get_db  # noqa: E402
 from main import app  # noqa: E402
 from models import ProductDB  # noqa: E402
+from routes import feed_routes  # noqa: E402
 from routes.feed_routes import (  # noqa: E402
     build_local_inventory_feed_xml,
     build_merchant_feed_xml,
@@ -205,7 +206,10 @@ def test_build_merchant_feed_xml_filters_and_formats_products():
     assert second.findtext(f"{G_NS}availability") == "out_of_stock"
 
 
-def test_feed_endpoint_returns_valid_xml(isolated_client):
+def test_feed_endpoint_returns_valid_xml(isolated_client, monkeypatch):
+    monkeypatch.setattr(
+        feed_routes, "FRONTEND_BASE_URL", "https://www.tronix365.in/e-commerse"
+    )
     res = isolated_client.get("/feed/google-merchant.xml")
     assert res.status_code == 200
     assert "application/xml" in res.headers["content-type"]

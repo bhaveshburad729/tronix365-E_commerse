@@ -246,7 +246,7 @@ def build_local_inventory_feed_xml(
 async def get_google_merchant_feed(db: Session = Depends(get_db)):
     """Serve live Google Merchant Center RSS 2.0 XML product feed."""
     products = db.query(ProductDB).order_by(ProductDB.id.asc()).all()
-    xml_body = build_merchant_feed_xml(products)
+    xml_body = build_merchant_feed_xml(products, frontend_url=FRONTEND_BASE_URL)
     return Response(
         content=xml_body,
         media_type="application/xml; charset=utf-8",
@@ -273,7 +273,9 @@ async def get_google_local_inventory_feed(
             ),
         )
     products = db.query(ProductDB).order_by(ProductDB.id.asc()).all()
-    xml_body = build_local_inventory_feed_xml(products, resolved_store_code)
+    xml_body = build_local_inventory_feed_xml(
+        products, resolved_store_code, frontend_url=FRONTEND_BASE_URL
+    )
     return Response(
         content=xml_body,
         media_type="application/xml; charset=utf-8",
