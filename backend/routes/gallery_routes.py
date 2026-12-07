@@ -33,7 +33,7 @@ class GalleryPhoto(BaseModel):
 class GallerySessionPayload(BaseModel):
     title: str = Field(min_length=1, max_length=160)
     subtitle: str = Field(default="", max_length=240)
-    photos: List[GalleryPhoto] = Field(min_length=19, max_length=19)
+    photos: List[GalleryPhoto] = Field(min_length=18, max_length=18)
 
     @field_validator("title")
     @classmethod

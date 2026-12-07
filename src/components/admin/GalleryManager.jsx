@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, CheckCircle2, Images, LoaderCircle, UploadCloud } f
 import client from '../../api/client';
 import { getImageUrl } from '../../utils/imageUtils';
 
-const PHOTO_COUNT = 19;
+const PHOTO_COUNT = 18;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
@@ -116,7 +116,7 @@ const GalleryManager = () => {
             setSelectedFiles([]);
             previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
             previewUrls.current = [];
-            toast.success('Gallery published with all 19 photos.');
+            toast.success('Gallery published with all 18 photos.');
         } catch (error) {
             console.error('Gallery save failed:', error);
             toast.error(error.response?.data?.detail || error.message || 'Could not save the gallery');
@@ -134,7 +134,7 @@ const GalleryManager = () => {
                 <div>
                     <div className="mb-2 flex items-center gap-2 text-violet-300"><Images size={19} /><span className="text-xs font-bold uppercase tracking-[.16em]">Community gallery</span></div>
                     <h2 className="text-2xl font-bold text-white">Create a photo session</h2>
-                    <p className="mt-1 max-w-2xl text-sm leading-6 text-gray-400">Select 19 original photos, arrange their order, and publish a scrapbook style collage. Photos are optimized and saved to the Tronix365 media store.</p>
+                    <p className="mt-1 max-w-2xl text-sm leading-6 text-gray-400">Select 18 original photos, arrange their order, and publish a scrapbook style collage. Photos are optimized and saved to the Tronix365 media store.</p>
                 </div>
                 <a href="/gallery" target="_blank" rel="noreferrer" className="shrink-0 rounded-lg border border-white/10 px-4 py-2.5 text-center text-sm font-semibold text-gray-200 transition-colors hover:bg-white/5">Preview public page ↗</a>
             </div>
@@ -153,11 +153,11 @@ const GalleryManager = () => {
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
                     <h3 className="font-semibold text-white">Photo order <span className="text-gray-500">{photos.length}/{PHOTO_COUNT}</span></h3>
-                    <p className="mt-1 text-xs text-gray-500">Use the arrows to arrange the collage. Choosing a new set replaces the current 19 photos.</p>
+                    <p className="mt-1 text-xs text-gray-500">Use the arrows to arrange the collage. Choosing a new set replaces the current 18 photos.</p>
                 </div>
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={choosePhotos} className="hidden" />
                 <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-400/40 bg-violet-500/10 px-4 py-2.5 text-sm font-bold text-violet-200 transition-colors hover:bg-violet-500/20">
-                    <UploadCloud size={17} /> {photos.length ? 'Choose 19 new photos' : 'Choose 19 photos'}
+                    <UploadCloud size={17} /> {photos.length ? 'Choose 18 new photos' : 'Choose 18 photos'}
                 </button>
             </div>
 
@@ -180,14 +180,14 @@ const GalleryManager = () => {
             ) : (
                 <button type="button" onClick={() => fileRef.current?.click()} className="flex min-h-52 w-full flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-black/10 px-6 text-center transition-colors hover:border-violet-400/50 hover:bg-violet-500/5">
                     <span className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-white/5 text-violet-300"><UploadCloud size={21} /></span>
-                    <span className="font-semibold text-gray-200">Choose the 19 original photos</span>
+                    <span className="font-semibold text-gray-200">Choose the 18 original photos</span>
                     <span className="mt-1 text-xs text-gray-500">JPG, PNG, WEBP or GIF · up to 5 MB per image</span>
                 </button>
             )}
 
             <div className="flex flex-col justify-between gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center">
                 <div className="flex min-h-5 items-center gap-2 text-xs text-gray-400" aria-live="polite">
-                    {saving ? <><LoaderCircle className="animate-spin text-violet-300" size={15} />{uploadProgress}</> : photos.length === PHOTO_COUNT ? <><CheckCircle2 className="text-emerald-400" size={15} />Ready to publish all 19 photos</> : <span>Gallery will be public after all 19 photos are added.</span>}
+                    {saving ? <><LoaderCircle className="animate-spin text-violet-300" size={15} />{uploadProgress}</> : photos.length === PHOTO_COUNT ? <><CheckCircle2 className="text-emerald-400" size={15} />Ready to publish all 18 photos</> : <span>Gallery will be public after all 18 photos are added.</span>}
                 </div>
                 <button type="submit" disabled={saving || photos.length !== PHOTO_COUNT} className="rounded-lg bg-violet-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-violet-950/40 transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-45">
                     {saving ? 'Saving gallery…' : 'Publish gallery'}

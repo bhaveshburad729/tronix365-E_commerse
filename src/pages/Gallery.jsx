@@ -64,7 +64,7 @@ const Gallery = () => {
                                 {photos.map((photo, index) => (
                                     <button
                                         key={`${photo.url}-${index}`}
-                                        className={`gallery-tile gallery-tile-${index % 19}`}
+                                        className={`gallery-tile gallery-tile-${index % 18}`}
                                         onClick={() => setActiveIndex(index)}
                                         type="button"
                                         aria-label={`Open photo ${index + 1}${photo.caption ? `: ${photo.caption}` : ''}`}
@@ -87,8 +87,8 @@ const Gallery = () => {
                         <div className="gallery-empty-mark"><Camera size={28} strokeWidth={1.5} /></div>
                         <p className="gallery-eyebrow">A NEW COLLECTION IS TAKING SHAPE</p>
                         <h1>Good moments<br />are worth keeping.</h1>
-                        <p>The gallery is being put together. Come back soon to see all 19 photos.</p>
-                        <div className="gallery-empty-count"><span>19</span> frames waiting for their story</div>
+                        <p>The gallery is being put together. Come back soon to see all 18 photos.</p>
+                        <div className="gallery-empty-count"><span>18</span> frames waiting for their story</div>
                     </section>
                 )}
 
