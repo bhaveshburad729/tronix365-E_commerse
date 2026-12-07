@@ -16,6 +16,10 @@ class GalleryPhoto(BaseModel):
     url: str = Field(min_length=1, max_length=2048)
     caption: str = Field(default="", max_length=180)
     size: Literal["small", "medium", "large"] = "medium"
+    fit: Literal["contain", "cover"] = "contain"
+    zoom: float = Field(default=1, ge=1, le=3)
+    position_x: float = Field(default=50, ge=0, le=100)
+    position_y: float = Field(default=50, ge=0, le=100)
 
     @field_validator("url")
     @classmethod

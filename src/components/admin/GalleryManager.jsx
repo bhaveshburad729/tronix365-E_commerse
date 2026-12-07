@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowDown, ArrowUp, CheckCircle2, GripVertical, Images, LoaderCircle, UploadCloud } from 'lucide-react';
+import { ArrowDown, ArrowUp, CheckCircle2, GripVertical, Images, LoaderCircle, SlidersHorizontal, UploadCloud, X } from 'lucide-react';
 import client from '../../api/client';
 import { getImageUrl } from '../../utils/imageUtils';
 import './GalleryManager.css';
+import '../../pages/Gallery.css';
 
 const PHOTO_COUNT = 18;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -24,6 +25,9 @@ const GalleryManager = () => {
     const [uploadProgress, setUploadProgress] = useState('');
     const [draggedIndex, setDraggedIndex] = useState(null);
     const [dragOverIndex, setDragOverIndex] = useState(null);
+    const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+    const [adjustingIndex, setAdjustingIndex] = useState(null);
+    const pointerOrigin = useRef(null);
 
     useEffect(() => {
         client.get('/admin/gallery')
@@ -32,7 +36,7 @@ const GalleryManager = () => {
                 if (session) {
                     setTitle(session.title || 'Capture the moment');
                     setSubtitle(session.subtitle || '');
-                    setPhotos(session.photos || []);
+                    setPhotos((session.photos || []).map((photo) => ({ fit: 'contain', zoom: 1, position_x: 50, position_y: 50, size: 'medium', ...photo })));
                 }
             })
             .catch((error) => {
@@ -66,6 +70,10 @@ const GalleryManager = () => {
             filename: file.name,
             local: true,
             size: DEFAULT_SIZES[index],
+            fit: 'contain',
+            zoom: 1,
+            position_x: 50,
+            position_y: 50,
         })));
     };
 
@@ -83,6 +91,33 @@ const GalleryManager = () => {
 
     const setPhotoSize = (index, size) => {
         setPhotos((current) => current.map((photo, photoIndex) => photoIndex === index ? { ...photo, size } : photo));
+    };
+
+    const updatePhoto = (index, updates) => {
+        setPhotos((current) => current.map((photo, photoIndex) => photoIndex === index ? { ...photo, ...updates } : photo));
+    };
+
+    const startPhotoPan = (event) => {
+        if (event.button !== 0 || adjustingIndex === null) return;
+        const frame = event.currentTarget;
+        frame.setPointerCapture(event.pointerId);
+        pointerOrigin.current = {
+            pointerId: event.pointerId,
+            clientX: event.clientX,
+            clientY: event.clientY,
+            width: frame.clientWidth,
+            height: frame.clientHeight,
+            positionX: photos[adjustingIndex]?.position_x ?? 50,
+            positionY: photos[adjustingIndex]?.position_y ?? 50,
+        };
+    };
+
+    const movePhotoPan = (event) => {
+        const origin = pointerOrigin.current;
+        if (!origin || origin.pointerId !== event.pointerId || adjustingIndex === null) return;
+        const position_x = Math.max(0, Math.min(100, origin.positionX - ((event.clientX - origin.clientX) / origin.width) * 100));
+        const position_y = Math.max(0, Math.min(100, origin.positionY - ((event.clientY - origin.clientY) / origin.height) * 100));
+        updatePhoto(adjustingIndex, { position_x, position_y });
     };
 
     const saveGallery = async (event) => {
@@ -108,7 +143,16 @@ const GalleryManager = () => {
                                 headers: { 'Content-Type': 'multipart/form-data' },
                             });
                             if (!response.data?.url) throw new Error('Upload returned no image URL');
-                            uploaded[index] = { url: response.data.url, caption: photos[index]?.caption || '', size: photos[index]?.size || 'medium' };
+                            const photo = photos[index] || {};
+                            uploaded[index] = {
+                                url: response.data.url,
+                                caption: photo.caption || '',
+                                size: photo.size || 'medium',
+                                fit: photo.fit || 'contain',
+                                zoom: photo.zoom || 1,
+                                position_x: photo.position_x ?? 50,
+                                position_y: photo.position_y ?? 50,
+                            };
                         } catch (error) {
                             failures.push(`${selectedFiles[index].name}: ${error.response?.data?.detail || error.message}`);
                         }
@@ -138,6 +182,7 @@ const GalleryManager = () => {
     if (loading) return <div className="p-8 text-center text-gray-400">Loading gallery…</div>;
 
     return (
+        <>
         <form onSubmit={saveGallery} className="space-y-7 p-4 sm:p-7">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
@@ -145,7 +190,7 @@ const GalleryManager = () => {
                     <h2 className="text-2xl font-bold text-white">Create a photo session</h2>
                     <p className="mt-1 max-w-2xl text-sm leading-6 text-gray-400">Select 18 original photos, then drag them to arrange the collage. Set each photo to small, medium, or large to control how much space it gets. Photos are optimized and saved to the Tronix365 media store.</p>
                 </div>
-                <a href="/gallery" target="_blank" rel="noreferrer" className="shrink-0 rounded-lg border border-white/10 px-4 py-2.5 text-center text-sm font-semibold text-gray-200 transition-colors hover:bg-white/5">Preview public page ↗</a>
+                <button type="button" onClick={() => setIsPreviewOpen(true)} className="shrink-0 rounded-lg border border-white/10 px-4 py-2.5 text-center text-sm font-semibold text-gray-200 transition-colors hover:bg-white/5">Preview current layout</button>
             </div>
 
             <div className="grid gap-4 rounded-xl border border-white/10 bg-black/10 p-4 sm:grid-cols-2 sm:p-5">
@@ -195,11 +240,16 @@ const GalleryManager = () => {
                             onDragEnd={() => { setDraggedIndex(null); setDragOverIndex(null); }}
                         >
                             <div className="gallery-manager-image">
-                                <img src={photo.local ? photo.url : getImageUrl(photo.url)} alt={photo.caption || `Photo ${index + 1}`} />
+                                <img
+                                    src={photo.local ? photo.url : getImageUrl(photo.url)}
+                                    alt={photo.caption || `Photo ${index + 1}`}
+                                    style={{ objectFit: photo.fit || 'contain', objectPosition: `${photo.position_x ?? 50}% ${photo.position_y ?? 50}%`, transform: `scale(${photo.zoom || 1})` }}
+                                />
                                 <span className="gallery-manager-number">{String(index + 1).padStart(2, '0')}</span>
                                 <span className="gallery-manager-grip" aria-hidden="true"><GripVertical size={18} /></span>
                             </div>
                             <div className="gallery-manager-controls">
+                                <button type="button" className="gallery-manager-adjust" onClick={() => setAdjustingIndex(index)} title={`Adjust photo ${index + 1}`} aria-label={`Adjust photo ${index + 1}`}><SlidersHorizontal size={14} /></button>
                                 <div className="gallery-manager-size-group" role="group" aria-label={`Display size for photo ${index + 1}`}>
                                     {['small', 'medium', 'large'].map((size) => (
                                         <button key={size} type="button" aria-pressed={(photo.size || 'medium') === size} onClick={() => setPhotoSize(index, size)} title={`${size[0].toUpperCase()}${size.slice(1)} display size`}>
@@ -234,6 +284,85 @@ const GalleryManager = () => {
                 </button>
             </div>
         </form>
+
+        {isPreviewOpen && (
+            <div className="gallery-preview-backdrop" role="dialog" aria-modal="true" aria-label="Preview gallery layout" onClick={() => setIsPreviewOpen(false)}>
+                <section className="gallery-preview-window" onClick={(event) => event.stopPropagation()}>
+                    <div className="gallery-preview-toolbar">
+                        <div><strong>Live gallery preview</strong><span>Unsaved changes are included</span></div>
+                        <button type="button" onClick={() => setIsPreviewOpen(false)} aria-label="Close preview"><X size={20} /></button>
+                    </div>
+                    {photos.length ? (
+                        <div className="gallery-preview-content">
+                            <header className="gallery-heading">
+                                <div>
+                                    <p className="gallery-eyebrow">THE PEOPLE. THE PROJECTS. THE LITTLE THINGS.</p>
+                                    <h1>{title || 'Capture the moment'}</h1>
+                                    {subtitle && <p className="gallery-subtitle">{subtitle}</p>}
+                                </div>
+                                <div className="gallery-count"><strong>{String(photos.length).padStart(2, '0')}</strong><span>moments<br />collected</span></div>
+                            </header>
+                            <section className="gallery-board">
+                                <div className="gallery-grid">
+                                    {photos.map((photo, index) => (
+                                        <button key={`${photo.url}-${index}`} type="button" className={`gallery-tile gallery-tile--${photo.size || 'medium'}`} onClick={() => setAdjustingIndex(index)} aria-label={`Adjust photo ${index + 1}`}>
+                                            <img
+                                                className={`gallery-photo--${photo.fit || 'contain'}`}
+                                                src={photo.local ? photo.url : getImageUrl(photo.url)}
+                                                alt={photo.caption || `Gallery photo ${index + 1}`}
+                                                style={{ objectPosition: `${photo.position_x ?? 50}% ${photo.position_y ?? 50}%`, transform: `scale(${photo.zoom || 1})` }}
+                                            />
+                                            <span className="gallery-tile-caption">{photo.caption || `Moment ${String(index + 1).padStart(2, '0')}`}</span>
+                                            <span className="gallery-tile-number">{String(index + 1).padStart(2, '0')}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                                <div className="gallery-board-footer"><span>Collected with care</span><span className="gallery-doodle">✳</span><span>Made for remembering</span></div>
+                            </section>
+                        </div>
+                    ) : (
+                        <div className="gallery-preview-empty">Choose photos to preview the collage. Your layout will appear here before you publish.</div>
+                    )}
+                </section>
+            </div>
+        )}
+
+        {adjustingIndex !== null && photos[adjustingIndex] && (
+            <div className="gallery-adjust-backdrop" role="dialog" aria-modal="true" aria-label={`Adjust photo ${adjustingIndex + 1}`} onClick={() => { setAdjustingIndex(null); pointerOrigin.current = null; }}>
+                <section className="gallery-adjust-window" onClick={(event) => event.stopPropagation()}>
+                    <div className="gallery-adjust-toolbar">
+                        <div><strong>Adjust photo {String(adjustingIndex + 1).padStart(2, '0')}</strong><span>Drag the image inside the frame to position it</span></div>
+                        <button type="button" onClick={() => { setAdjustingIndex(null); pointerOrigin.current = null; }} aria-label="Close photo adjustment"><X size={20} /></button>
+                    </div>
+                    <div
+                        className="gallery-adjust-stage"
+                        onPointerDown={startPhotoPan}
+                        onPointerMove={movePhotoPan}
+                        onPointerUp={() => { pointerOrigin.current = null; }}
+                        onPointerCancel={() => { pointerOrigin.current = null; }}
+                    >
+                        <img
+                            src={photos[adjustingIndex].local ? photos[adjustingIndex].url : getImageUrl(photos[adjustingIndex].url)}
+                            alt={photos[adjustingIndex].caption || `Gallery photo ${adjustingIndex + 1}`}
+                            style={{ objectFit: photos[adjustingIndex].fit || 'contain', objectPosition: `${photos[adjustingIndex].position_x ?? 50}% ${photos[adjustingIndex].position_y ?? 50}%`, transform: `scale(${photos[adjustingIndex].zoom || 1})` }}
+                        />
+                        <span>Drag to frame · {photos[adjustingIndex].fit === 'cover' ? 'Fill frame' : 'Full image'}</span>
+                    </div>
+                    <div className="gallery-adjust-options">
+                        <div className="gallery-adjust-fit" role="group" aria-label="Image fit">
+                            <button type="button" aria-pressed={(photos[adjustingIndex].fit || 'contain') === 'contain'} onClick={() => updatePhoto(adjustingIndex, { fit: 'contain' })}>Show full photo</button>
+                            <button type="button" aria-pressed={photos[adjustingIndex].fit === 'cover'} onClick={() => updatePhoto(adjustingIndex, { fit: 'cover' })}>Fill frame</button>
+                        </div>
+                        <label className="gallery-adjust-zoom">Zoom <span>{Number(photos[adjustingIndex].zoom || 1).toFixed(1)}×</span>
+                            <input type="range" min="1" max="3" step="0.05" value={photos[adjustingIndex].zoom || 1} onChange={(event) => updatePhoto(adjustingIndex, { zoom: Number(event.target.value) })} />
+                        </label>
+                        <p>“Show full photo” keeps the whole image visible. Choose “Fill frame” and drag to select which part appears.</p>
+                        <button type="button" className="gallery-adjust-done" onClick={() => { setAdjustingIndex(null); pointerOrigin.current = null; }}>Done</button>
+                    </div>
+                </section>
+            </div>
+        )}
+        </>
     );
 };
 

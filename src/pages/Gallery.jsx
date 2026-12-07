@@ -69,7 +69,13 @@ const Gallery = () => {
                                         type="button"
                                         aria-label={`Open photo ${index + 1}${photo.caption ? `: ${photo.caption}` : ''}`}
                                     >
-                                        <img src={getImageUrl(photo.url)} alt={photo.caption || `Gallery moment ${index + 1}`} loading={index < 6 ? 'eager' : 'lazy'} />
+                                        <img
+                                            className={`gallery-photo--${photo.fit || 'contain'}`}
+                                            src={getImageUrl(photo.url)}
+                                            alt={photo.caption || `Gallery moment ${index + 1}`}
+                                            loading={index < 6 ? 'eager' : 'lazy'}
+                                            style={{ objectPosition: `${photo.position_x ?? 50}% ${photo.position_y ?? 50}%`, transform: `scale(${photo.zoom || 1})` }}
+                                        />
                                         <span className="gallery-tile-caption">{photo.caption || `Moment ${String(index + 1).padStart(2, '0')}`}</span>
                                         <span className="gallery-tile-number">{String(index + 1).padStart(2, '0')}</span>
                                     </button>
