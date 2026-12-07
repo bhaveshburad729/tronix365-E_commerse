@@ -32,6 +32,13 @@
 .gallery-manager-tile[data-size="large"] { grid-column: span 6; grid-row: span 9; }
 .gallery-manager-tile.is-dragging { opacity: .35; }
 .gallery-manager-tile.is-drop-target { border-color: #6d28d9; box-shadow: 0 0 0 3px rgba(167, 139, 250, .52), 0 4px 0 #5b21b6, 0 12px 22px rgba(91, 33, 182, .2); transform: translateY(-2px); }
+.gallery-manager-select { position: absolute; z-index: 3; top: 8px; left: 8px; display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid rgba(255,255,255,.75); border-radius: 7px; background: rgba(76,29,149,.78); cursor: pointer; box-shadow: 0 2px 7px rgba(34,20,51,.22); }
+.gallery-manager-select input, .gallery-manager-select-all input { width: 17px; height: 17px; margin: 0; accent-color: #6d28d9; cursor: pointer; }
+.gallery-manager-select.is-selected { background: #6d28d9; }
+.gallery-manager-select-all { display: inline-flex; min-height: 40px; align-items: center; gap: 8px; padding: 0 11px; border: 1px solid #e2d9ef; border-radius: 8px; color: #51435f; background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+.gallery-manager-delete-selected { display: inline-flex; min-height: 40px; align-items: center; gap: 7px; padding: 0 12px; border: 1px solid #f0c4ce; border-radius: 8px; color: #a32043; background: #fff7f8; font-size: 12px; font-weight: 800; cursor: pointer; }
+.gallery-manager-delete-selected:hover:not(:disabled) { border-color: #dc7189; color: #861b37; background: #ffedf0; }
+.gallery-manager-delete-selected:disabled { opacity: .55; cursor: not-allowed; }
 
 .gallery-manager-image { position: relative; min-height: 0; flex: 1; overflow: hidden; background: #f8f5ff; cursor: zoom-in; }
 .gallery-manager-image:focus-visible { outline: 2px solid #c4b5fd; outline-offset: -3px; }

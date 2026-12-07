@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, GripVertical, Images, LoaderCircle, Maximize2, SlidersHorizontal, UploadCloud, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, GripVertical, Images, LoaderCircle, Maximize2, SlidersHorizontal, Trash2, UploadCloud, X } from 'lucide-react';
 import client from '../../api/client';
 import { getImageUrl } from '../../utils/imageUtils';
 import './GalleryManager.css';
@@ -19,6 +19,7 @@ const GalleryManager = () => {
     const [title, setTitle] = useState('Capture the moment');
     const [subtitle, setSubtitle] = useState('The people, projects and little things that make our community.');
     const [photos, setPhotos] = useState([]);
+    const [selectedPhotos, setSelectedPhotos] = useState(() => new Set());
     const [selectedFiles, setSelectedFiles] = useState([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -94,6 +95,34 @@ const GalleryManager = () => {
         setPhotos((current) => current.map((photo, photoIndex) => photoIndex === index ? { ...photo, size } : photo));
     };
 
+    const togglePhotoSelection = (url) => {
+        setSelectedPhotos((current) => {
+            const next = new Set(current);
+            if (next.has(url)) next.delete(url);
+            else next.add(url);
+            return next;
+        });
+    };
+
+    const toggleSelectAll = () => {
+        const allSelected = photos.length > 0 && photos.every((photo) => selectedPhotos.has(photo.url));
+        setSelectedPhotos(allSelected ? new Set() : new Set(photos.map((photo) => photo.url)));
+    };
+
+    const deleteSelectedPhotos = () => {
+        const count = photos.filter((photo) => selectedPhotos.has(photo.url)).length;
+        if (!count || !window.confirm(`Remove ${count} selected photo${count === 1 ? '' : 's'} from this gallery? Save the gallery to publish the change.`)) return;
+        const removedIndexes = new Set(photos.flatMap((photo, index) => selectedPhotos.has(photo.url) ? [index] : []));
+        setPhotos((current) => current.filter((photo) => !selectedPhotos.has(photo.url)));
+        if (selectedFiles.length) setSelectedFiles((current) => current.filter((_, index) => !removedIndexes.has(index)));
+        if (adjustingIndex !== null) {
+            if (removedIndexes.has(adjustingIndex)) closePhotoEditor();
+            else setAdjustingIndex((index) => index - [...removedIndexes].filter((removedIndex) => removedIndex < index).length);
+        }
+        setSelectedPhotos(new Set());
+        toast.success(`${count} photo${count === 1 ? '' : 's'} removed. Publish to apply the change.`);
+    };
+
     const updatePhoto = (index, updates) => {
         setPhotos((current) => current.map((photo, photoIndex) => photoIndex === index ? { ...photo, ...updates } : photo));
     };
@@ -151,7 +180,7 @@ const GalleryManager = () => {
     const saveGallery = async (event) => {
         event.preventDefault();
         if (!title.trim()) return toast.error('Add a title for the gallery.');
-        if (photos.length !== PHOTO_COUNT) return toast.error(`Add all ${PHOTO_COUNT} photos before publishing.`);
+        if (photos.length > PHOTO_COUNT) return toast.error(`A gallery can contain up to ${PHOTO_COUNT} photos.`);
 
         setSaving(true);
         try {
@@ -195,9 +224,10 @@ const GalleryManager = () => {
             const { data } = await client.put('/admin/gallery', { title: title.trim(), subtitle: subtitle.trim(), photos: savedPhotos });
             setPhotos(data.session.photos || savedPhotos);
             setSelectedFiles([]);
+            setSelectedPhotos(new Set());
             previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
             previewUrls.current = [];
-            toast.success('Gallery published with all 18 photos.');
+            toast.success(`Gallery published with ${savedPhotos.length} photo${savedPhotos.length === 1 ? '' : 's'}.`);
         } catch (error) {
             console.error('Gallery save failed:', error);
             toast.error(error.response?.data?.detail || error.message || 'Could not save the gallery');
@@ -235,12 +265,18 @@ const GalleryManager = () => {
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
                     <h3 className="font-semibold text-white">Arrange your collage <span className="text-gray-500">{photos.length}/{PHOTO_COUNT}</span></h3>
-                    <p className="mt-1 text-xs text-gray-500">Drag a photo to change its order. Choose a size on each tile; move arrows are available for touchscreens too.</p>
+                    <p className="mt-1 text-xs text-gray-500">Select photos to remove them, or drag to change their order. Choose a size on each tile.</p>
                 </div>
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={choosePhotos} className="hidden" />
-                <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-400/40 bg-violet-500/10 px-4 py-2.5 text-sm font-bold text-violet-200 transition-colors hover:bg-violet-500/20">
-                    <UploadCloud size={17} /> {photos.length ? 'Choose 18 new photos' : 'Choose 18 photos'}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                    {photos.length > 0 && <>
+                        <label className="gallery-manager-select-all"><input type="checkbox" checked={photos.every((photo) => selectedPhotos.has(photo.url))} onChange={toggleSelectAll} aria-label="Select all gallery photos" />Select all</label>
+                        {selectedPhotos.size > 0 && <button type="button" onClick={deleteSelectedPhotos} disabled={saving} className="gallery-manager-delete-selected"><Trash2 size={16} />Delete selected ({selectedPhotos.size})</button>}
+                    </>}
+                    <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-400/40 bg-violet-500/10 px-4 py-2.5 text-sm font-bold text-violet-200 transition-colors hover:bg-violet-500/20">
+                        <UploadCloud size={17} /> {photos.length ? 'Choose 18 new photos' : 'Choose 18 photos'}
+                    </button>
+                </div>
             </div>
 
             {photos.length > 0 ? (
@@ -271,6 +307,9 @@ const GalleryManager = () => {
                             }}
                             onDragEnd={() => { setDraggedIndex(null); setDragOverIndex(null); }}
                         >
+                            <label className={`gallery-manager-select${selectedPhotos.has(photo.url) ? ' is-selected' : ''}`} onClick={(event) => event.stopPropagation()} title={`Select photo ${index + 1}`}>
+                                <input type="checkbox" checked={selectedPhotos.has(photo.url)} onChange={() => togglePhotoSelection(photo.url)} aria-label={`Select photo ${index + 1}`} />
+                            </label>
                             <div
                                 className="gallery-manager-image"
                                 role="button"
@@ -323,9 +362,9 @@ const GalleryManager = () => {
 
             <div className="flex flex-col justify-between gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center">
                 <div className="flex min-h-5 items-center gap-2 text-xs text-gray-400" aria-live="polite">
-                    {saving ? <><LoaderCircle className="animate-spin text-violet-300" size={15} />{uploadProgress}</> : photos.length === PHOTO_COUNT ? <><CheckCircle2 className="text-emerald-400" size={15} />Ready to publish all 18 photos</> : <span>Gallery will be public after all 18 photos are added.</span>}
+                    {saving ? <><LoaderCircle className="animate-spin text-violet-300" size={15} />{uploadProgress}</> : <><CheckCircle2 className="text-emerald-400" size={15} />Ready to publish {photos.length} photo{photos.length === 1 ? '' : 's'} (up to 18)</>}
                 </div>
-                <button type="submit" disabled={saving || photos.length !== PHOTO_COUNT} className="rounded-lg bg-violet-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-violet-950/40 transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-45">
+                <button type="submit" disabled={saving || photos.length > PHOTO_COUNT} className="rounded-lg bg-violet-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-violet-950/40 transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-45">
                     {saving ? 'Saving gallery…' : 'Publish gallery'}
                 </button>
             </div>
