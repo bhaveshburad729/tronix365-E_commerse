@@ -30,6 +30,7 @@ const Categories = React.lazy(() => import('./pages/Categories'));
 const PaymentStatus = React.lazy(() => import('./pages/PaymentStatus'));
 const TowerOrdersPage = React.lazy(() => import('./pages/TowerOrdersPage'));
 const Blogs = React.lazy(() => import('./pages/Blogs'));
+const Gallery = React.lazy(() => import('./pages/Gallery'));
 const BlogPost = React.lazy(() => import('./pages/BlogPost'));
 const BlogStudio = React.lazy(() => import('./pages/BlogStudio'));
 
@@ -188,6 +189,7 @@ const AppContent = () => {
               <Route path="/category/:category" element={<PageTransition><Shop /></PageTransition>} />
               <Route path="/tower-orders" element={<PageTransition><TowerOrdersPage /></PageTransition>} />
               <Route path="/blogs" element={<PageTransition><Blogs /></PageTransition>} />
+              <Route path="/gallery" element={<PageTransition><Gallery /></PageTransition>} />
               <Route path="/blog" element={<Navigate to="/blogs" replace />} />
               <Route path="/blog-studio" element={<PageTransition><BlogStudio /></PageTransition>} />
               <Route path="/blogs/studio" element={<PageTransition><BlogStudio /></PageTransition>} />

@@ -1223,6 +1223,18 @@ class BlogPostDB(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
+class GallerySessionDB(Base):
+    """A single curated photo gallery session displayed on the public site."""
+    __tablename__ = "gallery_sessions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(160), nullable=False, default="Capture the moment")
+    subtitle = Column(String(240), nullable=True, default="")
+    photos = Column(JSON, nullable=False, default=list)
+    is_published = Column(Boolean, nullable=False, default=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
 class BlogPostBase(BaseModel):
     title: str
     slug: Optional[str] = None

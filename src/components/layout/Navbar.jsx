@@ -50,6 +50,7 @@ const Navbar = () => {
                             <Link to="/shop" className="text-gray-300 hover:text-tronix-primary transition-colors">Shop</Link>
                             <Link to="/categories" className="text-gray-300 hover:text-tronix-primary transition-colors">Categories</Link>
                             <Link to="/blogs" className="text-gray-300 hover:text-tronix-primary transition-colors">Blogs</Link>
+                            <Link to="/gallery" className="text-gray-300 hover:text-tronix-primary transition-colors">Gallery</Link>
                             <Link to="/tower-orders" className="relative text-gray-300 hover:text-tronix-accent transition-colors flex items-center gap-1.5 font-medium">
                                 <span className="w-1.5 h-1.5 rounded-full bg-tronix-accent animate-pulse"></span>
                                 Tower Orders
@@ -149,6 +150,7 @@ const Navbar = () => {
                                 <Link to="/shop" onClick={() => setIsOpen(false)} className="block py-3 text-base font-medium text-gray-300 border-b border-white/5 active:text-tronix-primary">Shop</Link>
                                 <Link to="/categories" onClick={() => setIsOpen(false)} className="block py-3 text-base font-medium text-gray-300 border-b border-white/5 active:text-tronix-primary">Categories</Link>
                                 <Link to="/blogs" onClick={() => setIsOpen(false)} className="block py-3 text-base font-medium text-gray-300 border-b border-white/5 active:text-tronix-primary">Blogs & Guides</Link>
+                                <Link to="/gallery" onClick={() => setIsOpen(false)} className="block py-3 text-base font-medium text-gray-300 border-b border-white/5 active:text-tronix-primary">Gallery</Link>
                                 <Link to="/tower-orders" onClick={() => setIsOpen(false)} className="flex items-center justify-between py-3 text-base font-medium text-tronix-accent border-b border-white/5 active:text-white">
                                     <span className="flex items-center gap-2">
                                         <span className="w-2 h-2 rounded-full bg-tronix-accent"></span>

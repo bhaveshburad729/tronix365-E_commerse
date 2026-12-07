@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import toast from 'react-hot-toast';
-import { Package, Users, DollarSign, TrendingUp, Plus, Search, Edit, Trash2, Calendar, HelpCircle } from 'lucide-react';
+import { Package, Users, DollarSign, TrendingUp, Plus, Search, Edit, Trash2, Calendar, HelpCircle, Images } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import client from '../api/client';
 import { getImageUrl } from '../utils/imageUtils';
@@ -21,6 +21,7 @@ import TowerOrderAdminModal from '../components/admin/TowerOrderAdminModal';
 import AbandonedCartTable from '../components/admin/AbandonedCartTable';
 import BlogAdminManager from '../components/admin/BlogAdminManager';
 import QnAManager from '../components/admin/QnAManager';
+import GalleryManager from '../components/admin/GalleryManager';
 import { useCategories } from '../hooks/useCategories';
 import { parseSpecsText, formatSpecsToText } from '../utils/specUtils';
 
@@ -685,6 +686,13 @@ const AdminDashboard = () => {
                                 <span>Blogs & Tutorials</span>
                             </button>
                             <button
+                                onClick={() => setActiveTab('gallery')}
+                                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap ${activeTab === 'gallery' ? 'bg-violet-500/20 text-violet-300 border border-violet-500/40 font-semibold' : 'text-gray-400 hover:text-white'}`}
+                            >
+                                <Images size={14} />
+                                <span>Gallery</span>
+                            </button>
+                            <button
                                 onClick={() => setActiveTab('qna')}
                                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                                     activeTab === 'qna'
@@ -786,6 +794,10 @@ const AdminDashboard = () => {
 
                         {activeTab === 'blogs' && (
                             <BlogAdminManager />
+                        )}
+
+                        {activeTab === 'gallery' && (
+                            <GalleryManager />
                         )}
 
                         {activeTab === 'qna' && (

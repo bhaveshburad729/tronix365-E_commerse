@@ -63,7 +63,11 @@ async def upload_image(
         final_filename = os.path.basename(optimized_path)
 
         # 1. Cloudinary CDN Upload (if CLOUDINARY_URL is configured)
-        target_folder = "tronix365_blogs" if "blog" in folder.lower() else "tronix365_products"
+        target_folder = (
+            "tronix365_gallery" if "gallery" in folder.lower()
+            else "tronix365_blogs" if "blog" in folder.lower()
+            else "tronix365_products"
+        )
         cloud_url = upload_to_cloudinary(optimized_path, folder=target_folder, resource_type="image")
 
         # 2. Persist bytes in database for lifetime persistence across Render container restarts
@@ -218,7 +222,11 @@ async def upload_multiple_images(
             optimized_path = process_image(file_path)
             final_filename = os.path.basename(optimized_path)
 
-            target_folder = "tronix365_blogs" if "blog" in folder.lower() else "tronix365_products"
+            target_folder = (
+                "tronix365_gallery" if "gallery" in folder.lower()
+                else "tronix365_blogs" if "blog" in folder.lower()
+                else "tronix365_products"
+            )
             cloud_url = upload_to_cloudinary(optimized_path, folder=target_folder, resource_type="image")
 
             try:

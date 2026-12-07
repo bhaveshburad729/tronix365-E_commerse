@@ -74,6 +74,7 @@ const staticRoutes = [
   '/shop',
   '/categories',
   '/blogs',
+  '/gallery',
   '/tower-orders',
   '/about',
   '/contact',
@@ -105,7 +106,7 @@ async function generate() {
     if (r === '') {
       priority = '1.0';
       changefreq = 'daily';
-    } else if (['/shop', '/categories', '/blogs'].includes(r)) {
+    } else if (['/shop', '/categories', '/blogs', '/gallery'].includes(r)) {
       priority = '0.8';
       changefreq = 'daily';
     } else if (r === '/tower-orders') {
