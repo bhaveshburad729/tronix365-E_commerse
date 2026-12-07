@@ -303,6 +303,17 @@ async def get_product(product_id: int, db: Session = Depends(get_db)):
     return product
 
 
+LEGACY_SLUG_ALIASES = {
+    "oled-display-module": "0-96-inch-i2ciic-4-pin-oled-display-module-white",
+    "toy-motor": "dc3-6v-diy-toy-motor",
+    "original-esp32-wroom-32d-n4-module-4mb-flash-wifi-ble-espressif": "esp32-wroom-32d-n4",
+    "espressif-esp32-wrover-e-n16r8-wireless-module-wifi-bluetooth-16mb-flash": "esp32-wrover-e-n16r8",
+    "sensirion-sen66-sin-t-environmental-sensor-module-co-air-quality-sensor-i2c": "sen66-environmental-sensor-module",
+    "dfrobot-gravity-i2c-oxygen-sensor-module": "sen0322-oxygen-sensor",
+    "espressif-esp32-c3-mini-1-n4-wifi-bluetooth-5-module-4mb-flash-pcb-antenna": "esp32-c3-mini-1-n4",
+}
+
+
 @router.get("/products/slug/{slug}", response_model=Product)
 @cache(expire=3600, namespace="products")
 async def get_product_by_slug(slug: str, db: Session = Depends(get_db)):
@@ -329,7 +340,8 @@ async def get_product_by_slug(slug: str, db: Session = Depends(get_db)):
         s = re.sub(r'\.', '-', s)
         s = re.sub(r'_', '-', s)
         s = re.sub(r'\s+', '-', s)
-        s = re.sub(r'[^\w\-]+', '', s)
+        # Match JS RegExp [^\w\-]+ ASCII semantics so ω/µ match slugify.js
+        s = re.sub(r'[^\w\-]+', '', s, flags=re.ASCII)
         s = re.sub(r'\-\-+', '-', s)
         return s.strip('-')
 
@@ -339,6 +351,7 @@ async def get_product_by_slug(slug: str, db: Session = Depends(get_db)):
         return t.strip('-')
 
     slug_raw = slug.strip().lower()
+    slug_raw = LEGACY_SLUG_ALIASES.get(slug_raw, slug_raw)
 
     # 1. Direct ID check
     if slug_raw.isdigit():

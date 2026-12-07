@@ -37,9 +37,14 @@ const ProductSchema = ({
   url,
   ratingValue,
   reviewCount,
+  productId,
 }) => {
-  // Clean name for SKU generation
-  const cleanSKU = sku || (name ? `TRX-${(category || 'MSC').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3)}-${name.toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '')}` : '');
+  // Match Merchant Center XML feed g:id / g:mpn fallback (TRX-<CAT3>-<ID>) when SKU is omitted
+  const catCode = ((category || 'MSC').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3)) || 'MSC';
+  const fallbackSku = productId
+    ? `TRX-${catCode}-${productId}`
+    : (name ? `TRX-${catCode}-${name.toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '')}` : '');
+  const cleanSKU = (sku && String(sku).trim()) || fallbackSku;
   const cleanDescription = (description && description.trim().length >= 30) ? description : jsGenerateDescription(name, category);
 
   const schema = {

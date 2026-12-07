@@ -23,7 +23,7 @@ loadEnv(path.resolve(__dirname, '../.env'));
 
 // Configuration
 const BASE_URL = 'https://www.tronix365.in/e-commerse';
-const API_URL = process.env.VITE_API_URL || process.env.API_URL || 'http://localhost:8000';
+const API_URL = process.env.VITE_API_URL || process.env.API_URL || 'https://tronix365-e-commerse-lk8l.onrender.com';
 
 // Ensure BASE_URL has trailing slash for consistency
 const BASE_URL_WITH_SLASH = BASE_URL.endsWith('/') ? BASE_URL : `${BASE_URL}/`;
@@ -139,11 +139,14 @@ async function generate() {
     });
   }
 
-  // 2. Fetch Blog Posts
+  // 2. Fetch Blog Posts (API enforces limit <= 50)
   try {
-    console.log(`Fetching published blog posts from API: ${API_URL}/blogs?limit=1000`);
-    const blogRes = await fetch(`${API_URL}/blogs?limit=1000`);
-    if (blogRes.ok) {
+    console.log(`Fetching published blog posts from API: ${API_URL}/blogs?limit=50`);
+    let page = 1;
+    let totalBlogsMapped = 0;
+    while (true) {
+      const blogRes = await fetch(`${API_URL}/blogs?page=${page}&limit=50`);
+      if (!blogRes.ok) break;
       const blogData = await blogRes.json();
       const articles = Array.isArray(blogData) ? blogData : (blogData.posts || []);
       const published = articles.filter(p => p.is_published !== false && p.slug);
@@ -158,8 +161,11 @@ async function generate() {
           lastmod: p.updated_at ? p.updated_at.split('T')[0] : getCurrentDate()
         });
       });
-      console.log(`Mapped ${published.length} published blog articles.`);
+      totalBlogsMapped += published.length;
+      if (articles.length < 50) break;
+      page += 1;
     }
+    console.log(`Mapped ${totalBlogsMapped} published blog articles.`);
   } catch (err) {
     console.warn('Blog API fetch failed, checking local fallback...', err.message);
   }
@@ -173,7 +179,8 @@ async function generate() {
     console.log(`Found ${products.length} products to map.`);
     
     products.forEach(p => {
-      const slug = p.slug || slugify(p.title);
+      const slug = slugify(p.title) || p.slug;
+      if (!slug) return;
       let img = p.image;
       if (!img && Array.isArray(p.images) && p.images.length > 0) {
         img = typeof p.images[0] === 'string' ? p.images[0] : p.images[0]?.url;
@@ -196,7 +203,8 @@ async function generate() {
         const localData = JSON.parse(fs.readFileSync(localJsonPath, 'utf8'));
         if (Array.isArray(localData)) {
           localData.forEach(p => {
-            const slug = p.slug || slugify(p.title);
+            const slug = slugify(p.title) || p.slug;
+            if (!slug) return;
             let img = p.image;
             if (!img && Array.isArray(p.images) && p.images.length > 0) {
               img = typeof p.images[0] === 'string' ? p.images[0] : p.images[0]?.url;

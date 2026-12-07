@@ -30,7 +30,8 @@ def frontend_slug(text: Optional[str]) -> str:
     s = re.sub(r"\.", "-", s)
     s = re.sub(r"_", "-", s)
     s = re.sub(r"\s+", "-", s)
-    s = re.sub(r"[^\w\-]+", "", s)
+    # Match JS RegExp [^\w\-]+ ASCII-only semantics so Greek symbols (ω, µ) match slugify.js & sitemap.xml
+    s = re.sub(r"[^\w\-]+", "", s, flags=re.ASCII)
     s = re.sub(r"\-\-+", "-", s)
     return s.strip("-")
 
@@ -55,6 +56,8 @@ def _resolve_public_image(raw_url: Optional[str], backend_url: str) -> Optional[
     if _is_placeholder_image(raw_url):
         return None
     cleaned = raw_url.strip().replace(" ", "%20")
+    if cleaned.startswith("http://res.cloudinary.com/"):
+        cleaned = "https://" + cleaned[len("http://"):]
     if cleaned.startswith("http://") or cleaned.startswith("https://"):
         return cleaned
     return f"{backend_url}/{cleaned.lstrip('/')}"

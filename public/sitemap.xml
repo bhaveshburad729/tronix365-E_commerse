@@ -278,6 +278,136 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.tronix365.in/e-commerse/blog/ldr-light-dependent-resistor-sensor-module-with-arduino-uno-r3</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/xn9ko6ky/image/upload/v1794544699/tronix365_blogs/fmoun7ciahnswmd1ppz5.webp</image:loc>
+      <image:title>LDR (Light Dependent Resistor) sensor module with Arduino uno r3</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.tronix365.in/e-commerse/blog/ldr-light-dependent-resistor-sensor-module</loc>
+    <lastmod>2026-11-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/xn9ko6ky/image/upload/v1794540116/tronix365_blogs/dvrnh6dukchqcchuy88w.webp</image:loc>
+      <image:title>LDR (Light Dependent Resistor)  sensor module</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.tronix365.in/e-commerse/blog/dht11-with-esp32</loc>
+    <lastmod>2026-11-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/xn9ko6ky/image/upload/v1794486680/tronix365_blogs/wzvg66ixygatspjuh4wr.webp</image:loc>
+      <image:title>DHT11 with ESP32 </image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.tronix365.in/e-commerse/blog/dht-11-with-arduino-uno-r3</loc>
+    <lastmod>2026-11-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/xn9ko6ky/image/upload/v1794485335/tronix365_blogs/lytj6fj4uo5crkzhl9eu.webp</image:loc>
+      <image:title> DHT-11  with arduino uno R3</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.tronix365.in/e-commerse/blog/dht11-temperature-sensor</loc>
+    <lastmod>2026-11-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/xn9ko6ky/image/upload/v1794477491/tronix365_blogs/y29tlof9ws4l53hduytb.webp</image:loc>
+      <image:title>DHT11 TEMPERATURE SENSOR</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.tronix365.in/e-commerse/blog/ultrasonic-sensor-hc-sr04-with-esp32</loc>
+    <lastmod>2026-11-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/xn9ko6ky/image/upload/v1794476512/tronix365_blogs/bewovl3lmeuzowtqwwtu.webp</image:loc>
+      <image:title> Ultrasonic Sensor HC-SR04  with ESP32 </image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.tronix365.in/e-commerse/blog/ultrasonic-sensor-hc-sr04-with-arduino-uno-r3</loc>
+    <lastmod>2026-11-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/xn9ko6ky/image/upload/v1793937238/tronix365_blogs/wgu0oy6yk9n3yum8wbwk.webp</image:loc>
+      <image:title>Ultrasonic Sensor HC-SR04  with arduino uno R3</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.tronix365.in/e-commerse/blog/ultrasonic-sensor-hc-sr04</loc>
+    <lastmod>2026-11-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/xn9ko6ky/image/upload/v1793936218/tronix365_blogs/jjojozvwnirnskvogch4.webp</image:loc>
+      <image:title>Ultrasonic Sensor HC-SR04 </image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.tronix365.in/e-commerse/blog/connecting-an-ir-sensor-to-esp32</loc>
+    <lastmod>2026-11-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/xn9ko6ky/image/upload/v1793870819/tronix365_blogs/cxxhsbb0jgtxgagryjmm.webp</image:loc>
+      <image:title>Connecting an IR sensor to ESP32</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.tronix365.in/e-commerse/blog/connecting-an-ir-sensor-to-arduino-uno-r3-smd</loc>
+    <lastmod>2026-11-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/xn9ko6ky/image/upload/v1793869401/tronix365_blogs/jsfuqezb9j9ze4cjwjt6.webp</image:loc>
+      <image:title>Connecting an IR sensor to Arduino uno R3 SMD</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.tronix365.in/e-commerse/blog/ir-sensor</loc>
+    <lastmod>2026-11-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/xn9ko6ky/image/upload/v1793856326/tronix365_blogs/bkts7hhbaswkprhaqzgt.webp</image:loc>
+      <image:title>IR Sensor</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.tronix365.in/e-commerse/blog/esp32-the-smart-microcontroller</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/xn9ko6ky/image/upload/v1793854224/tronix365_blogs/knk0pwvvrmoalcfk9g7g.webp</image:loc>
+      <image:title>ESP32 The Smart Microcontroller  </image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.tronix365.in/e-commerse/blog/arduino-uno-r3-smd</loc>
+    <lastmod>2026-11-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/xn9ko6ky/image/upload/v1793853841/tronix365_blogs/fdtols1wfnqnxllgaws7.webp</image:loc>
+      <image:title>Arduino UNO R3 SMD </image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://www.tronix365.in/e-commerse/product/5v-solar-panel</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>

@@ -175,6 +175,9 @@ function isPlaceholderImg($img) {
 function resolveFeedImageUrl($rawImg, $apiUrl) {
     if (isPlaceholderImg($rawImg)) return null;
     $clean = str_replace(' ', '%20', trim($rawImg));
+    if (strpos($clean, 'http://res.cloudinary.com/') === 0) {
+        $clean = 'https://' . substr($clean, strlen('http://'));
+    }
     if (strpos($clean, 'http://') === 0 || strpos($clean, 'https://') === 0) {
         return $clean;
     }
@@ -289,7 +292,7 @@ if ($path === 'sitemap.xml') {
     $products = loadCatalogProducts($pdo, $apiUrl);
     $blogs = loadCatalogBlogs($pdo, $apiUrl);
     
-    $staticRoutes = ['', '/shop', '/categories', '/blogs', '/tower-orders', '/about', '/contact', '/terms', '/privacy', '/return-refund'];
+    $staticRoutes = ['', '/shop', '/categories', '/blogs', '/gallery', '/tower-orders', '/about', '/contact', '/terms', '/privacy', '/return-refund'];
     $categoryRoutes = loadCatalogCategories($pdo, $apiUrl);
     
     $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
@@ -567,8 +570,10 @@ function buildProductSsrBody($product, $baseUrl, $canonicalUrl, $imageUrl, $desc
     $catSlug = phpNormalize($cat);
     $catLink = "$baseUrl/category/$catSlug";
     $price = isset($product['price']) ? number_format((float)$product['price'], 2, '.', '') : '0.00';
-    $stock = isset($product['stock']) ? (int)$product['stock'] : 0;
-    $stockLabel = $stock > 0 ? 'In Stock' : 'Out of Stock';
+    $towerOnly = !empty($product['tower_order_only']);
+    $stock = isset($product['stock']) ? max(0, (int)$product['stock']) : 0;
+    $effectiveStock = $towerOnly ? 0 : $stock;
+    $stockLabel = $effectiveStock > 0 ? 'In Stock' : ($towerOnly ? 'Factory On-Demand (Out of Stock)' : 'Out of Stock');
 
     $html = "<main style=\"background:#09090b;color:#f4f4f5;font-family:system-ui,sans-serif;padding:24px;max-width:1100px;margin:0 auto;\">\n"
         . "  <nav aria-label=\"Breadcrumb\"><a href=\"" . escapeMeta("$baseUrl/") . "\">Home</a> &gt; "
@@ -734,9 +739,18 @@ function buildCatalogSsrBody($heading, $summary, $baseUrl, $products, $categoryS
         . "</main>";
 }
 
-// Helper to sanitize text for meta tags
+// Helper to decode HTML entities and normalize plain text (safe for JSON-LD and single-pass escaping)
+function plainTextMeta($text) {
+    $clean = strip_tags(trim((string)$text));
+    // Decode up to two passes to clean legacy double-encoded entities like &amp;amp;
+    $clean = html_entity_decode($clean, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $clean = html_entity_decode($clean, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    return preg_replace('/\s+/', ' ', trim($clean));
+}
+
+// Helper to sanitize text for raw HTML SSR blocks (single-pass escape)
 function escapeMeta($text) {
-    return htmlspecialchars(strip_tags(trim($text)), ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars(plainTextMeta($text), ENT_QUOTES, 'UTF-8');
 }
 
 // Dynamic fallback description generator
@@ -777,19 +791,25 @@ if (preg_match('/^products\/(.+)$/', $path, $legacyMatch)) {
 }
 
 // 3. Route Matching
-if (preg_match('/^product\/([a-zA-Z0-9_-]+)$/', $path, $matches)) {
+if (preg_match('/^product\/([^\/]+)$/', $path, $matches)) {
     // Product Page
-    $slugOrId = $matches[1];
+    $slugOrId = trim(rawurldecode($matches[1]));
     $isId = ctype_digit($slugOrId);
     
     // Known legacy Google-indexed product URL aliases -> 301 redirect to active canonical product slugs
     $legacyAliases = [
-        'oled-display-module' => '096-inch-i2ciic-4-pin-oled-display-module-white',
+        'oled-display-module' => '0-96-inch-i2ciic-4-pin-oled-display-module-white',
         'toy-motor' => 'dc3-6v-diy-toy-motor',
+        'original-esp32-wroom-32d-n4-module-4mb-flash-wifi-ble-espressif' => 'esp32-wroom-32d-n4',
+        'espressif-esp32-wrover-e-n16r8-wireless-module-wifi-bluetooth-16mb-flash' => 'esp32-wrover-e-n16r8',
+        'sensirion-sen66-sin-t-environmental-sensor-module-co-air-quality-sensor-i2c' => 'sen66-environmental-sensor-module',
+        'dfrobot-gravity-i2c-oxygen-sensor-module' => 'sen0322-oxygen-sensor',
+        'espressif-esp32-c3-mini-1-n4-wifi-bluetooth-5-module-4mb-flash-pcb-antenna' => 'esp32-c3-mini-1-n4',
     ];
-    if (isset($legacyAliases[$slugOrId])) {
+    $aliasKey = strtolower($slugOrId);
+    if (isset($legacyAliases[$aliasKey])) {
         header("HTTP/1.1 301 Moved Permanently");
-        header("Location: $baseUrl/product/" . $legacyAliases[$slugOrId]);
+        header("Location: $baseUrl/product/" . $legacyAliases[$aliasKey]);
         exit;
     }
     
@@ -813,6 +833,10 @@ if (preg_match('/^product\/([a-zA-Z0-9_-]+)$/', $path, $matches)) {
                         break;
                     }
                     if (!empty($p['skv']) && strcasecmp($p['skv'], $slugOrId) === 0) {
+                        $product = $p;
+                        break;
+                    }
+                    if (!empty($p['sku']) && strcasecmp($p['sku'], $slugOrId) === 0) {
                         $product = $p;
                         break;
                     }
@@ -854,7 +878,7 @@ if (preg_match('/^product\/([a-zA-Z0-9_-]+)$/', $path, $matches)) {
 
     // 3. Fallback: Fetch live product from FastAPI backend before attempting fuzzy matching
     if (!$product) {
-        $fetchUrl = $isId ? "$apiUrl/products/$slugOrId" : "$apiUrl/products/slug/$slugOrId";
+        $fetchUrl = $isId ? "$apiUrl/products/$slugOrId" : "$apiUrl/products/slug/" . rawurlencode($slugOrId);
         $response = fetchUrl($fetchUrl, 5.0);
         if ($response) {
             $product = json_decode($response, true);
@@ -891,24 +915,28 @@ if (preg_match('/^product\/([a-zA-Z0-9_-]+)$/', $path, $matches)) {
         }
         $url = "$baseUrl/product/$canonicalSlug";
         $ogType = "product";
-        $pName = escapeMeta($product['title']);
+        $pName = plainTextMeta($product['title']);
         // Format title intelligently with Buy Online
         $title = "$pName | Buy Online | Tronix365";
         
         // Dynamic fallback description check
-        $descRaw = (!empty($product['description']) && strlen(trim($product['description'])) >= 30) ? $product['description'] : phpGenerateDescription($product['title'], $product['category'] ?? 'Electronics');
-        $description = escapeMeta(substr($descRaw, 0, 160));
+        $descRaw = (!empty($product['description']) && strlen(trim($product['description'])) >= 30) ? $product['description'] : phpGenerateDescription($pName, $product['category'] ?? 'Electronics');
+        $descPlain = plainTextMeta($descRaw);
+        $description = substr($descPlain, 0, 160);
         
-        $isPlaceholder = empty($product['image']) || strpos($product['image'], 'placehold.co') !== false || strpos($product['image'], 'No+Image') !== false || strpos($product['image'], 'No Image') !== false || strpos($product['image'], 'data:') === 0;
-        
-        if ($isPlaceholder) {
+        $rawImg = (string)($product['image'] ?? '');
+        if (isPlaceholderImg($rawImg) && (strpos(strtolower($rawImg), 'localhost') === false && strpos(strtolower($rawImg), '127.0.0.1') === false)) {
+            $image = $baseUrl . "/Tronix3650final_circular.png";
+        } else if (trim($rawImg) === '') {
             $image = $baseUrl . "/Tronix3650final_circular.png";
         } else {
-            $rawImg = $product['image'];
             // If image accidentally points to localhost/127.0.0.1, convert to public API URL
             if (strpos($rawImg, 'localhost') !== false || strpos($rawImg, '127.0.0.1') !== false) {
                 $parsedImgPath = parse_url($rawImg, PHP_URL_PATH);
                 $rawImg = $parsedImgPath ? "$apiUrl/" . ltrim($parsedImgPath, '/') : "$baseUrl/Tronix3650final_circular.png";
+            }
+            if (strpos($rawImg, 'http://res.cloudinary.com/') === 0) {
+                $rawImg = 'https://' . substr($rawImg, strlen('http://'));
             }
             // Check if absolute URL or relative
             $image = (strpos($rawImg, 'http') === 0) ? $rawImg : "$apiUrl/" . ltrim($rawImg, '/');
@@ -937,7 +965,7 @@ if (preg_match('/^product\/([a-zA-Z0-9_-]+)$/', $path, $matches)) {
                 "@type" => "Review",
                 "author" => [
                     "@type" => "Person",
-                    "name" => !empty($rev['user_name']) ? escapeMeta($rev['user_name']) : "Verified Buyer"
+                    "name" => !empty($rev['user_name']) ? plainTextMeta($rev['user_name']) : "Verified Buyer"
                 ],
                 "reviewRating" => [
                     "@type" => "Rating",
@@ -945,22 +973,24 @@ if (preg_match('/^product\/([a-zA-Z0-9_-]+)$/', $path, $matches)) {
                     "bestRating" => 5,
                     "worstRating" => 1
                 ],
-                "reviewBody" => !empty($rev['comment']) ? escapeMeta($rev['comment']) : "Excellent product, works perfectly."
+                "reviewBody" => !empty($rev['comment']) ? plainTextMeta($rev['comment']) : "Excellent product, works perfectly."
             ];
         }
 
-        // Build Schema.org Product JSON-LD
-        // Fix SKU generation by converting to uppercase first and collapsing hyphens with dynamic prefix
-        $prefix = "TRX-" . (!empty($product['category']) ? strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $product['category']), 0, 3)) : "MSC");
-        $sku = !empty($product['skv']) ? $product['skv'] : $prefix . "-" . trim(preg_replace('/[^A-Z0-9]+/', '-', strtoupper($pName)), '-');
-        $stockStatus = (($product['stock'] ?? 0) > 0) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
+        // Build Schema.org Product JSON-LD matching Merchant Center XML feed ID & availability
+        $catLabel = trim((string)($product['category'] ?? 'Electronics')) ?: 'Electronics';
+        $catCode = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $catLabel), 0, 3) ?: 'MSC');
+        $rawSku = trim((string)($product['skv'] ?? ($product['sku'] ?? '')));
+        $sku = $rawSku !== '' ? $rawSku : "TRX-{$catCode}-" . ($product['id'] ?? '');
+        $effectiveStock = !empty($product['tower_order_only']) ? 0 : max(0, (int)($product['stock'] ?? 0));
+        $stockStatus = ($effectiveStock > 0) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
         
         $productSchema = [
             "@context" => "https://schema.org",
             "@type" => "Product",
             "name" => $pName,
-            "description" => escapeMeta($descRaw),
-            "category" => escapeMeta($product['category'] ?? 'Electronics'),
+            "description" => $descPlain,
+            "category" => plainTextMeta($catLabel),
             "sku" => $sku,
             "brand" => [
                 "@type" => "Brand",
@@ -1083,8 +1113,8 @@ if (preg_match('/^product\/([a-zA-Z0-9_-]+)$/', $path, $matches)) {
                 [
                     "@type" => "ListItem",
                     "position" => 2,
-                    "name" => $product['category'],
-                    "item" => "$baseUrl/category/" . strtolower(str_replace(' ', '-', $product['category']))
+                    "name" => plainTextMeta($catLabel),
+                    "item" => "$baseUrl/category/" . phpNormalize($catLabel)
                 ],
                 [
                     "@type" => "ListItem",
@@ -1108,10 +1138,24 @@ if (preg_match('/^product\/([a-zA-Z0-9_-]+)$/', $path, $matches)) {
         $includeCanonical = false;
         $ssrBody = "<main style=\"background:#09090b;color:#f4f4f5;font-family:system-ui,sans-serif;padding:24px;max-width:900px;margin:0 auto;\"><h1>Product Not Found</h1><p>" . escapeMeta($description) . "</p><p><a href=\"" . escapeMeta("$baseUrl/shop") . "\">Browse All Products</a></p></main>";
     }
-} else if (preg_match('/^category\/([a-zA-Z0-9_-]+)$/', $path, $matches)) {
+} else if (preg_match('/^category\/([^\/]+)$/', $path, $matches)) {
     // Category Page
-    $catSlug = strtolower($matches[1]);
-    $url = "$baseUrl/category/$catSlug";
+    $rawCatParam = trim(rawurldecode($matches[1]));
+    $catSlug = phpNormalize($rawCatParam);
+    if ($catSlug !== '' && $rawCatParam !== $catSlug) {
+        header("HTTP/1.1 301 Moved Permanently");
+        header("Location: $baseUrl/category/$catSlug");
+        exit;
+    }
+    if ($catSlug === '') {
+        http_response_code(404);
+        $title = "Category Not Found | Tronix365";
+        $description = "The requested component category could not be found at Tronix365.";
+        $robotsDirective = "noindex, follow";
+        $includeCanonical = false;
+        $ssrBody = "<main style=\"background:#09090b;color:#f4f4f5;font-family:system-ui,sans-serif;padding:24px;max-width:900px;margin:0 auto;\"><h1>Category Not Found</h1><p><a href=\"" . escapeMeta("$baseUrl/categories") . "\">Browse Categories</a></p></main>";
+    } else {
+        $url = "$baseUrl/category/$catSlug";
     $categorySeo = [
         'sensors' => [
             'title' => 'Electronic Sensors - Ultrasonic, Temperature, IR Sensors',
@@ -1260,9 +1304,10 @@ if (preg_match('/^product\/([a-zA-Z0-9_-]+)$/', $path, $matches)) {
             ]
         ]
     ];
-    $extraHead .= "\n<script type=\"application/ld+json\">" . json_encode($catBreadcrumb) . "</script>";
-    $ssrCatHeading = isset($categorySeo[$catSlug]) ? $categorySeo[$catSlug]['title'] : ucwords(str_replace('-', ' ', $catSlug));
-    $ssrBody = buildCatalogSsrBody($ssrCatHeading, $description, $baseUrl, loadFastSsrProducts($pdo), $catSlug);
+        $extraHead .= "\n<script type=\"application/ld+json\">" . json_encode($catBreadcrumb) . "</script>";
+        $ssrCatHeading = isset($categorySeo[$catSlug]) ? $categorySeo[$catSlug]['title'] : ucwords(str_replace('-', ' ', $catSlug));
+        $ssrBody = buildCatalogSsrBody($ssrCatHeading, $description, $baseUrl, loadFastSsrProducts($pdo), $catSlug);
+    }
 } else if ($path === 'shop') {
     $url = "$baseUrl/shop";
     $title = "Shop Electronic Components Online | Tronix365";
@@ -1274,10 +1319,22 @@ if (preg_match('/^product\/([a-zA-Z0-9_-]+)$/', $path, $matches)) {
     $url = "$baseUrl/categories";
     $title = "Browse Components Categories | Tronix365";
     $description = "Find the perfect microcontrollers, development boards, sensors, and robotics parts for your project categorized for easy browsing.";
+} else if ($path === 'gallery') {
+    $url = "$baseUrl/gallery";
+    $title = "Community Builds & Hardware Gallery | Tronix365";
+    $description = "Explore custom electronics prototypes, robotics builds, and IoT hardware projects shared by the Tronix365 maker community.";
 } else if ($path === 'tower-orders') {
     $url = "$baseUrl/tower-orders";
     $title = "Tower Order & On-Demand Sourcing | Tronix365";
     $description = "Place Tower Orders for high-volume, custom, or made-to-order industrial electronics. Directly connected with manufacturing plants.";
+} else if ($path === 'blog') {
+    header("HTTP/1.1 301 Moved Permanently");
+    header("Location: $baseUrl/blogs");
+    exit;
+} else if ($path === 'blog/dashboard') {
+    header("HTTP/1.1 301 Moved Permanently");
+    header("Location: $baseUrl/blog-studio");
+    exit;
 } else if ($path === 'blogs') {
     $url = "$baseUrl/blogs";
     $title = "Engineering & Tech Blog | Hardware Tutorials & IoT Guides | Tronix365";
@@ -1309,28 +1366,29 @@ if (preg_match('/^product\/([a-zA-Z0-9_-]+)$/', $path, $matches)) {
         $canonicalBlogSlug = trim((string)($blogPost['slug'] ?? $blogSlug));
         $url = "$baseUrl/blog/$canonicalBlogSlug";
         $ogType = "article";
-        $rawBlogTitle = trim((string)($blogPost['meta_title'] ?: $blogPost['title']));
-        $title = escapeMeta($rawBlogTitle) . " | Tronix365";
+        $rawBlogTitle = plainTextMeta($blogPost['meta_title'] ?: $blogPost['title']);
+        $title = $rawBlogTitle . " | Tronix365";
         $rawBlogSummary = trim((string)($blogPost['meta_description'] ?: ($blogPost['summary'] ?? '')));
         if ($rawBlogSummary === '') {
-            $rawBlogSummary = substr(strip_tags((string)($blogPost['content'] ?? '')), 0, 160);
+            $rawBlogSummary = substr(plainTextMeta($blogPost['content'] ?? ''), 0, 160);
         }
-        $description = escapeMeta(substr($rawBlogSummary, 0, 160));
+        $description = substr(plainTextMeta($rawBlogSummary), 0, 160);
         $coverImg = resolveFeedImageUrl($blogPost['cover_image'] ?? '', $apiUrl);
         if ($coverImg) {
             $image = $coverImg;
         }
 
+        $blogPlainTitle = plainTextMeta($blogPost['title']);
         $articleSchema = [
             "@context" => "https://schema.org",
             "@type" => "Article",
-            "headline" => escapeMeta($blogPost['title']),
+            "headline" => $blogPlainTitle,
             "description" => $description,
             "image" => $image,
             "mainEntityOfPage" => ["@type" => "WebPage", "@id" => $url],
             "author" => [
                 "@type" => "Person",
-                "name" => escapeMeta($blogPost['author_name'] ?? 'Tronix365 Team')
+                "name" => plainTextMeta($blogPost['author_name'] ?? 'Tronix365 Team')
             ],
             "publisher" => [
                 "@type" => "Organization",
@@ -1351,7 +1409,7 @@ if (preg_match('/^product\/([a-zA-Z0-9_-]+)$/', $path, $matches)) {
             "itemListElement" => [
                 ["@type" => "ListItem", "position" => 1, "name" => "Home", "item" => "$baseUrl/"],
                 ["@type" => "ListItem", "position" => 2, "name" => "Blogs", "item" => "$baseUrl/blogs"],
-                ["@type" => "ListItem", "position" => 3, "name" => escapeMeta($blogPost['title']), "item" => $url],
+                ["@type" => "ListItem", "position" => 3, "name" => $blogPlainTitle, "item" => $url],
             ]
         ];
         $extraHead .= "\n<script type=\"application/ld+json\">" . json_encode($articleSchema) . "</script>";
@@ -1385,10 +1443,18 @@ if (preg_match('/^product\/([a-zA-Z0-9_-]+)$/', $path, $matches)) {
     $url = "$baseUrl/return-refund";
     $title = "Return & Refund Policy | Tronix365";
     $description = "Read the return and refund policy for genuine electronic components, development boards, and modules at Tronix365.";
-} else if (preg_match('/^(cart|checkout|dashboard|admin|login|signup|order|orders|invoice|payment)/', $path)) {
-    // Block private / checkout pages from search indexing
+} else if (preg_match('/^(cart|checkout|wishlist|dashboard|admin|login|signup|order|orders|invoice|payment|blog-studio|blogs\/studio)/', $path)) {
+    // Block private / checkout / studio pages from search indexing
     $robotsDirective = "noindex, nofollow";
     $includeCanonical = false;
+} else {
+    // Unmatched route -> True HTTP 404 (prevents Soft 404 in Search Console & Merchant Center)
+    http_response_code(404);
+    $title = "Page Not Found | Tronix365";
+    $description = "The requested page could not be found at Tronix365.";
+    $robotsDirective = "noindex, follow";
+    $includeCanonical = false;
+    $ssrBody = "<main style=\"background:#09090b;color:#f4f4f5;font-family:system-ui,sans-serif;padding:24px;max-width:900px;margin:0 auto;\"><h1>Page Not Found</h1><p>" . escapeMeta($description) . "</p><p><a href=\"" . escapeMeta("$baseUrl/shop") . "\">Browse All Products</a></p></main>";
 }
 
 // 3. Load React build file index.html
@@ -1406,26 +1472,26 @@ $stripPatterns = [
 $html = preg_replace($stripPatterns, '', $html);
 
 $canonicalLine = $includeCanonical
-    ? "\n  <link rel=\"canonical\" href=\"" . htmlspecialchars($url) . "\" />"
+    ? "\n  <link rel=\"canonical\" href=\"" . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . "\" />"
     : "";
 
 // 5. Inject dynamic SEO tags
 $metaReplacement = "
-  <title>" . htmlspecialchars($title) . "</title>
-  <meta name=\"description\" content=\"" . htmlspecialchars($description) . "\" />
-  <meta name=\"robots\" content=\"" . htmlspecialchars($robotsDirective) . "\" />" . $canonicalLine . "
+  <title>" . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . "</title>
+  <meta name=\"description\" content=\"" . htmlspecialchars($description, ENT_QUOTES, 'UTF-8') . "\" />
+  <meta name=\"robots\" content=\"" . htmlspecialchars($robotsDirective, ENT_QUOTES, 'UTF-8') . "\" />" . $canonicalLine . "
   
-  <meta property=\"og:title\" content=\"" . htmlspecialchars($title) . "\" />
-  <meta property=\"og:description\" content=\"" . htmlspecialchars($description) . "\" />
-  <meta property=\"og:image\" content=\"" . htmlspecialchars($image) . "\" />
-  <meta property=\"og:url\" content=\"" . htmlspecialchars($url) . "\" />
-  <meta property=\"og:type\" content=\"" . htmlspecialchars($ogType) . "\" />
+  <meta property=\"og:title\" content=\"" . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . "\" />
+  <meta property=\"og:description\" content=\"" . htmlspecialchars($description, ENT_QUOTES, 'UTF-8') . "\" />
+  <meta property=\"og:image\" content=\"" . htmlspecialchars($image, ENT_QUOTES, 'UTF-8') . "\" />
+  <meta property=\"og:url\" content=\"" . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . "\" />
+  <meta property=\"og:type\" content=\"" . htmlspecialchars($ogType, ENT_QUOTES, 'UTF-8') . "\" />
   
   <meta name=\"twitter:card\" content=\"summary_large_image\" />
-  <meta name=\"twitter:url\" content=\"" . htmlspecialchars($url) . "\" />
-  <meta name=\"twitter:title\" content=\"" . htmlspecialchars($title) . "\" />
-  <meta name=\"twitter:description\" content=\"" . htmlspecialchars($description) . "\" />
-  <meta name=\"twitter:image\" content=\"" . htmlspecialchars($image) . "\" />
+  <meta name=\"twitter:url\" content=\"" . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . "\" />
+  <meta name=\"twitter:title\" content=\"" . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . "\" />
+  <meta name=\"twitter:description\" content=\"" . htmlspecialchars($description, ENT_QUOTES, 'UTF-8') . "\" />
+  <meta name=\"twitter:image\" content=\"" . htmlspecialchars($image, ENT_QUOTES, 'UTF-8') . "\" />
 " . $extraHead;
 
 // Inject meta replacement inside head

@@ -1,19 +1,6 @@
 User-agent: *
 Allow: /
 
-# Allow AI Answer Engine Crawlers (AEO Optimization: ChatGPT, Perplexity, Claude, Gemini)
-User-agent: GPTBot
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
 # Block private/checkout pages from wasting search crawl budget
 Disallow: /e-commerse/cart
 Disallow: /e-commerse/checkout
@@ -27,6 +14,19 @@ Disallow: /e-commerse/signup
 Disallow: /e-commerse/order/
 Disallow: /e-commerse/invoice/
 Disallow: /e-commerse/payment/
+
+# Allow AI Answer Engine Crawlers (AEO Optimization: ChatGPT, Perplexity, Claude, Gemini)
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
 
 # Sitemap location
 Sitemap: https://www.tronix365.in/e-commerse/sitemap.xml

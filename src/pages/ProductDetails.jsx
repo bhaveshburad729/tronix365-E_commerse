@@ -375,9 +375,9 @@ const ProductDetails = () => {
                 description={product.description}
                 image={realProductImage}
                 price={product.price}
-                sku={product.sku || product.skv}
+                sku={product.skv || product.sku}
                 category={product.category}
-                inStock={product.stock > 0}
+                inStock={!product.tower_order_only && product.stock > 0}
                 url={canonicalProductUrl}
                 ratingValue={reviewStats.average}
                 reviewCount={reviewStats.count}
