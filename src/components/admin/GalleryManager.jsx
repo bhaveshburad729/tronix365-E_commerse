@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowDown, ArrowUp, CheckCircle2, Images, LoaderCircle, UploadCloud } from 'lucide-react';
+import { ArrowDown, ArrowUp, CheckCircle2, GripVertical, Images, LoaderCircle, UploadCloud } from 'lucide-react';
 import client from '../../api/client';
 import { getImageUrl } from '../../utils/imageUtils';
+import './GalleryManager.css';
 
 const PHOTO_COUNT = 18;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
 const niceCaption = (filename = '') => filename.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+const DEFAULT_SIZES = ['large', 'medium', 'small', 'medium', 'large', 'small', 'medium', 'small', 'medium', 'small', 'large', 'medium', 'small', 'medium', 'small', 'medium', 'large', 'medium'];
 
 const GalleryManager = () => {
     const fileRef = useRef(null);
@@ -20,6 +22,8 @@ const GalleryManager = () => {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [uploadProgress, setUploadProgress] = useState('');
+    const [draggedIndex, setDraggedIndex] = useState(null);
+    const [dragOverIndex, setDragOverIndex] = useState(null);
 
     useEffect(() => {
         client.get('/admin/gallery')
@@ -61,11 +65,12 @@ const GalleryManager = () => {
             caption: niceCaption(file.name),
             filename: file.name,
             local: true,
+            size: DEFAULT_SIZES[index],
         })));
     };
 
     const movePhoto = (from, to) => {
-        if (to < 0 || to >= photos.length) return;
+        if (from === null || from === to || to < 0 || to >= photos.length) return;
         const nextPhotos = [...photos];
         [nextPhotos[from], nextPhotos[to]] = [nextPhotos[to], nextPhotos[from]];
         setPhotos(nextPhotos);
@@ -74,6 +79,10 @@ const GalleryManager = () => {
             [nextFiles[from], nextFiles[to]] = [nextFiles[to], nextFiles[from]];
             setSelectedFiles(nextFiles);
         }
+    };
+
+    const setPhotoSize = (index, size) => {
+        setPhotos((current) => current.map((photo, photoIndex) => photoIndex === index ? { ...photo, size } : photo));
     };
 
     const saveGallery = async (event) => {
@@ -99,7 +108,7 @@ const GalleryManager = () => {
                                 headers: { 'Content-Type': 'multipart/form-data' },
                             });
                             if (!response.data?.url) throw new Error('Upload returned no image URL');
-                            uploaded[index] = { url: response.data.url, caption: photos[index]?.caption || '' };
+                            uploaded[index] = { url: response.data.url, caption: photos[index]?.caption || '', size: photos[index]?.size || 'medium' };
                         } catch (error) {
                             failures.push(`${selectedFiles[index].name}: ${error.response?.data?.detail || error.message}`);
                         }
@@ -134,7 +143,7 @@ const GalleryManager = () => {
                 <div>
                     <div className="mb-2 flex items-center gap-2 text-violet-300"><Images size={19} /><span className="text-xs font-bold uppercase tracking-[.16em]">Community gallery</span></div>
                     <h2 className="text-2xl font-bold text-white">Create a photo session</h2>
-                    <p className="mt-1 max-w-2xl text-sm leading-6 text-gray-400">Select 18 original photos, arrange their order, and publish a scrapbook style collage. Photos are optimized and saved to the Tronix365 media store.</p>
+                    <p className="mt-1 max-w-2xl text-sm leading-6 text-gray-400">Select 18 original photos, then drag them to arrange the collage. Set each photo to small, medium, or large to control how much space it gets. Photos are optimized and saved to the Tronix365 media store.</p>
                 </div>
                 <a href="/gallery" target="_blank" rel="noreferrer" className="shrink-0 rounded-lg border border-white/10 px-4 py-2.5 text-center text-sm font-semibold text-gray-200 transition-colors hover:bg-white/5">Preview public page ↗</a>
             </div>
@@ -152,8 +161,8 @@ const GalleryManager = () => {
 
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
-                    <h3 className="font-semibold text-white">Photo order <span className="text-gray-500">{photos.length}/{PHOTO_COUNT}</span></h3>
-                    <p className="mt-1 text-xs text-gray-500">Use the arrows to arrange the collage. Choosing a new set replaces the current 18 photos.</p>
+                    <h3 className="font-semibold text-white">Arrange your collage <span className="text-gray-500">{photos.length}/{PHOTO_COUNT}</span></h3>
+                    <p className="mt-1 text-xs text-gray-500">Drag a photo to change its order. Choose a size on each tile; move arrows are available for touchscreens too.</p>
                 </div>
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={choosePhotos} className="hidden" />
                 <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-400/40 bg-violet-500/10 px-4 py-2.5 text-sm font-bold text-violet-200 transition-colors hover:bg-violet-500/20">
@@ -162,19 +171,50 @@ const GalleryManager = () => {
             </div>
 
             {photos.length > 0 ? (
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+                <div className="gallery-manager-grid">
                     {photos.map((photo, index) => (
-                        <div key={`${photo.url}-${index}`} className="overflow-hidden rounded-lg border border-white/10 bg-slate-950/60">
-                            <div className="relative aspect-[4/3]">
-                                <img src={photo.local ? photo.url : getImageUrl(photo.url)} alt={photo.caption || `Photo ${index + 1}`} className="h-full w-full object-cover" />
-                                <span className="absolute left-2 top-2 rounded bg-black/75 px-2 py-1 text-[10px] font-bold text-white">{String(index + 1).padStart(2, '0')}</span>
-                                <div className="absolute bottom-2 right-2 flex gap-1">
-                                    <button type="button" disabled={index === 0 || saving} onClick={() => movePhoto(index, index - 1)} aria-label={`Move photo ${index + 1} earlier`} className="grid h-8 w-8 place-items-center rounded-md bg-black/75 text-white hover:bg-violet-600 disabled:cursor-not-allowed disabled:opacity-35"><ArrowUp size={15} /></button>
-                                    <button type="button" disabled={index === photos.length - 1 || saving} onClick={() => movePhoto(index, index + 1)} aria-label={`Move photo ${index + 1} later`} className="grid h-8 w-8 place-items-center rounded-md bg-black/75 text-white hover:bg-violet-600 disabled:cursor-not-allowed disabled:opacity-35"><ArrowDown size={15} /></button>
+                        <article
+                            key={`${photo.url}-${index}`}
+                            className={`gallery-manager-tile${draggedIndex === index ? ' is-dragging' : ''}${dragOverIndex === index ? ' is-drop-target' : ''}`}
+                            data-size={photo.size || 'medium'}
+                            draggable={!saving}
+                            onDragStart={(event) => {
+                                event.dataTransfer.effectAllowed = 'move';
+                                event.dataTransfer.setData('text/plain', String(index));
+                                setDraggedIndex(index);
+                            }}
+                            onDragOver={(event) => { event.preventDefault(); setDragOverIndex(index); }}
+                            onDrop={(event) => {
+                                event.preventDefault();
+                                const rawIndex = event.dataTransfer.getData('text/plain');
+                                const from = rawIndex === '' ? draggedIndex : Number(rawIndex);
+                                movePhoto(Number.isInteger(from) ? from : draggedIndex, index);
+                                setDraggedIndex(null);
+                                setDragOverIndex(null);
+                            }}
+                            onDragEnd={() => { setDraggedIndex(null); setDragOverIndex(null); }}
+                        >
+                            <div className="gallery-manager-image">
+                                <img src={photo.local ? photo.url : getImageUrl(photo.url)} alt={photo.caption || `Photo ${index + 1}`} />
+                                <span className="gallery-manager-number">{String(index + 1).padStart(2, '0')}</span>
+                                <span className="gallery-manager-grip" aria-hidden="true"><GripVertical size={18} /></span>
+                            </div>
+                            <div className="gallery-manager-controls">
+                                <div className="gallery-manager-size-group" role="group" aria-label={`Display size for photo ${index + 1}`}>
+                                    {['small', 'medium', 'large'].map((size) => (
+                                        <button key={size} type="button" aria-pressed={(photo.size || 'medium') === size} onClick={() => setPhotoSize(index, size)} title={`${size[0].toUpperCase()}${size.slice(1)} display size`}>
+                                            {size[0].toUpperCase()}
+                                        </button>
+                                    ))}
+                                </div>
+                                <span className="gallery-manager-size-label">{photo.size || 'medium'}</span>
+                                <div className="gallery-manager-move">
+                                    <button type="button" disabled={index === 0 || saving} onClick={() => movePhoto(index, index - 1)} aria-label={`Move photo ${index + 1} earlier`}><ArrowUp size={14} /></button>
+                                    <button type="button" disabled={index === photos.length - 1 || saving} onClick={() => movePhoto(index, index + 1)} aria-label={`Move photo ${index + 1} later`}><ArrowDown size={14} /></button>
                                 </div>
                             </div>
-                            <p className="truncate px-2.5 py-2 text-xs text-gray-400" title={photo.filename || photo.caption}>{photo.filename || photo.caption || 'Gallery photo'}</p>
-                        </div>
+                            <p className="gallery-manager-filename" title={photo.filename || photo.caption}>{photo.filename || photo.caption || 'Gallery photo'}</p>
+                        </article>
                     ))}
                 </div>
             ) : (

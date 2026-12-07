@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
@@ -15,6 +15,7 @@ router = APIRouter(tags=["Gallery"])
 class GalleryPhoto(BaseModel):
     url: str = Field(min_length=1, max_length=2048)
     caption: str = Field(default="", max_length=180)
+    size: Literal["small", "medium", "large"] = "medium"
 
     @field_validator("url")
     @classmethod

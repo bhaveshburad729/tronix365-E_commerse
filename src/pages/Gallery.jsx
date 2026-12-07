@@ -64,7 +64,7 @@ const Gallery = () => {
                                 {photos.map((photo, index) => (
                                     <button
                                         key={`${photo.url}-${index}`}
-                                        className={`gallery-tile gallery-tile-${index % 18}`}
+                                        className={`gallery-tile gallery-tile--${photo.size || 'medium'}`}
                                         onClick={() => setActiveIndex(index)}
                                         type="button"
                                         aria-label={`Open photo ${index + 1}${photo.caption ? `: ${photo.caption}` : ''}`}

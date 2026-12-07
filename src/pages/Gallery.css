@@ -60,25 +60,9 @@
 .gallery-tile:hover .gallery-tile-caption, .gallery-tile:focus-visible .gallery-tile-caption { opacity: 1; }
 .gallery-tile-number { position: absolute; top: 7px; right: 7px; padding: 3px 5px; border-radius: 3px; color: #333; background: rgba(255,255,255,.88); font-size: 8px; font-weight: 800; letter-spacing: .08em; }
 
-.gallery-tile-0 { grid-column: 1 / span 4; grid-row: 1 / span 4; }
-.gallery-tile-1 { grid-column: 5 / span 3; grid-row: 1 / span 3; }
-.gallery-tile-2 { grid-column: 8 / span 3; grid-row: 1 / span 3; }
-.gallery-tile-3 { grid-column: 11 / span 2; grid-row: 1 / span 3; }
-.gallery-tile-4 { grid-column: 5 / span 3; grid-row: 4 / span 4; }
-.gallery-tile-5 { grid-column: 8 / span 3; grid-row: 4 / span 3; }
-.gallery-tile-6 { grid-column: 11 / span 2; grid-row: 4 / span 3; }
-.gallery-tile-7 { grid-column: 1 / span 4; grid-row: 5 / span 3; }
-.gallery-tile-8 { grid-column: 8 / span 3; grid-row: 7 / span 3; }
-.gallery-tile-9 { grid-column: 11 / span 2; grid-row: 7 / span 3; }
-.gallery-tile-10 { grid-column: 4 / span 4; grid-row: 8 / span 4; }
-.gallery-tile-11 { grid-column: 1 / span 3; grid-row: 8 / span 3; }
-.gallery-tile-12 { grid-column: 8 / span 3; grid-row: 10 / span 3; }
-.gallery-tile-13 { grid-column: 11 / span 2; grid-row: 10 / span 3; }
-.gallery-tile-14 { grid-column: 1 / span 3; grid-row: 11 / span 3; }
-.gallery-tile-15 { grid-column: 4 / span 4; grid-row: 12 / span 4; }
-.gallery-tile-16 { grid-column: 8 / span 3; grid-row: 13 / span 3; }
-.gallery-tile-17 { grid-column: 11 / span 2; grid-row: 13 / span 3; }
-.gallery-tile-18 { grid-column: 1 / span 3; grid-row: 14 / span 3; }
+.gallery-tile--small { grid-column: span 3; grid-row: span 3; }
+.gallery-tile--medium { grid-column: span 4; grid-row: span 4; }
+.gallery-tile--large { grid-column: span 6; grid-row: span 6; }
 
 .gallery-board-footer { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 19px 5px 1px; color: var(--muted-ink); font: 600 10px/1.5 Inter, sans-serif; letter-spacing: .05em; }
 .gallery-doodle { color: #8b5cf6; font-size: 18px; }
@@ -112,25 +96,9 @@
     .gallery-page { padding: 94px 14px 26px; }
     .gallery-heading { margin-top: 34px; }
     .gallery-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 51px; gap: 8px; }
-    .gallery-tile-0 { grid-column: 1 / span 4; grid-row: span 4; }
-    .gallery-tile-1 { grid-column: 5 / span 2; grid-row: span 3; }
-    .gallery-tile-2 { grid-column: 1 / span 3; grid-row: span 3; }
-    .gallery-tile-3 { grid-column: 4 / span 3; grid-row: span 3; }
-    .gallery-tile-4 { grid-column: 1 / span 3; grid-row: span 4; }
-    .gallery-tile-5 { grid-column: 4 / span 3; grid-row: span 3; }
-    .gallery-tile-6 { grid-column: 1 / span 2; grid-row: span 3; }
-    .gallery-tile-7 { grid-column: 3 / span 4; grid-row: span 3; }
-    .gallery-tile-8 { grid-column: 1 / span 3; grid-row: span 3; }
-    .gallery-tile-9 { grid-column: 4 / span 3; grid-row: span 3; }
-    .gallery-tile-10 { grid-column: 1 / span 4; grid-row: span 4; }
-    .gallery-tile-11 { grid-column: 5 / span 2; grid-row: span 3; }
-    .gallery-tile-12 { grid-column: 1 / span 3; grid-row: span 3; }
-    .gallery-tile-13 { grid-column: 4 / span 3; grid-row: span 3; }
-    .gallery-tile-14 { grid-column: 1 / span 3; grid-row: span 3; }
-    .gallery-tile-15 { grid-column: 4 / span 3; grid-row: span 4; }
-    .gallery-tile-16 { grid-column: 1 / span 3; grid-row: span 3; }
-    .gallery-tile-17 { grid-column: 4 / span 3; grid-row: span 3; }
-    .gallery-tile-18 { grid-column: 1 / span 4; grid-row: span 3; }
+    .gallery-tile--small { grid-column: span 2; grid-row: span 2; }
+    .gallery-tile--medium { grid-column: span 3; grid-row: span 3; }
+    .gallery-tile--large { grid-column: span 4; grid-row: span 4; }
     .gallery-lightbox { padding: 70px 17px 50px; }
     .gallery-lightbox-arrow { top: auto; bottom: 12px; transform: none; }
     .gallery-lightbox-prev { left: calc(50% - 55px); }
@@ -141,7 +109,10 @@
 @media (max-width: 420px) {
     .gallery-edition { font-size: 8px; }
     .gallery-board { padding: 12px; }
-    .gallery-grid { grid-auto-rows: 40px; gap: 6px; }
+    .gallery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 44px; gap: 6px; }
+    .gallery-tile--small { grid-column: span 2; grid-row: span 2; }
+    .gallery-tile--medium { grid-column: span 2; grid-row: span 3; }
+    .gallery-tile--large { grid-column: span 4; grid-row: span 4; }
     .gallery-tile { border-width: 3px; }
     .gallery-heading h1 { font-size: 39px; }
     .gallery-count { gap: 6px; font-size: 9px; }
