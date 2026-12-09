@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import toast from 'react-hot-toast';
-import { Package, Users, DollarSign, TrendingUp, Plus, Search, Edit, Trash2, Calendar, HelpCircle, Images } from 'lucide-react';
+import { Package, Users, DollarSign, TrendingUp, Plus, Search, Edit, Trash2, Calendar, HelpCircle, Images, Star } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import client from '../api/client';
 import { getImageUrl } from '../utils/imageUtils';
@@ -22,6 +22,7 @@ import AbandonedCartTable from '../components/admin/AbandonedCartTable';
 import BlogAdminManager from '../components/admin/BlogAdminManager';
 import QnAManager from '../components/admin/QnAManager';
 import GalleryManager from '../components/admin/GalleryManager';
+import ReviewManager from '../components/admin/ReviewManager';
 import { useCategories } from '../hooks/useCategories';
 import { parseSpecsText, formatSpecsToText } from '../utils/specUtils';
 
@@ -704,6 +705,13 @@ const AdminDashboard = () => {
                                 <span>Q&A Support</span>
                             </button>
                             <button
+                                onClick={() => setActiveTab('reviews')}
+                                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap ${activeTab === 'reviews' ? 'bg-amber-500/15 text-amber-300 border border-amber-400/30' : 'text-gray-400 hover:text-white'}`}
+                            >
+                                <Star size={14} />
+                                <span>Reviews</span>
+                            </button>
+                            <button
                                 onClick={() => setActiveTab('settings')}
                                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeTab === 'settings' ? 'bg-white/10 text-white' : 'text-gray-400 hover:text-white'}`}
                             >
@@ -802,6 +810,10 @@ const AdminDashboard = () => {
 
                         {activeTab === 'qna' && (
                             <QnAManager products={products} />
+                        )}
+
+                        {activeTab === 'reviews' && (
+                            <ReviewManager products={products} />
                         )}
 
                         {activeTab === 'settings' && (

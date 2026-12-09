@@ -1,4 +1,4 @@
-from PIL import Image
+from PIL import Image, ImageOps
 import os
 import re
 import bleach
@@ -53,39 +53,42 @@ def sanitize_blog_html(text: str) -> str:
 def process_image(file_path: str) -> str:
     """
     Optimize image:
-    1. Convert to WebP format.
-    2. Resize if too large.
-    3. Return the new file path.
+    1. Auto-orient via EXIF orientation tag so mobile photos are upright.
+    2. Convert to WebP format.
+    3. Resize if wider than 1200px.
+    4. Return the new file path.
     """
     try:
-        with Image.open(file_path) as img:
-            # Convert to RGB if it's RGBA or P
-            if img.mode in ("RGBA", "P"):
-                img = img.convert("RGB")
+        with Image.open(file_path) as raw_img:
+            # Transpose before RGB conversion / resize so orientation metadata is baked into pixels
+            transposed = ImageOps.exif_transpose(raw_img)
+            img = transposed.copy()
 
-            # Resize if width > 1200px
-            if img.width > 1200:
-                target_width = 1200
-                target_height = int(img.height * (target_width / img.width))
-                img = img.resize(
-                    (target_width, target_height), Image.Resampling.LANCZOS
-                )
+        # Convert non-RGB modes (RGBA, P, CMYK, L, etc.) cleanly before WebP encoding
+        if img.mode != "RGB":
+            img = img.convert("RGB")
 
-            # Generate WebP path
-            base_name = os.path.splitext(file_path)[0]
-            webp_path = base_name + ".webp"
+        # Resize if width > 1200px
+        if img.width > 1200:
+            target_width = 1200
+            target_height = max(1, int(img.height * (target_width / img.width)))
+            img = img.resize(
+                (target_width, target_height), Image.Resampling.LANCZOS
+            )
 
-            # Save as WebP
-            img.save(webp_path, "WEBP", quality=80)
+        base_name = os.path.splitext(file_path)[0]
+        webp_path = base_name + ".webp"
 
-            # Optionally delete original if it's not webp
-            if not file_path.endswith(".webp"):
-                try:
-                    os.remove(file_path)
-                except:
-                    pass
+        img.save(webp_path, "WEBP", quality=80)
 
-            return webp_path
+        # Delete original file if extension changed (e.g. .jpg -> .webp) after file handle is closed
+        if os.path.normcase(os.path.abspath(file_path)) != os.path.normcase(os.path.abspath(webp_path)):
+            try:
+                os.remove(file_path)
+            except OSError:
+                pass
+
+        return webp_path
     except Exception as e:
         print(f"Error optimizing image {file_path}: {e}")
         return file_path  # Return original if optimization fails

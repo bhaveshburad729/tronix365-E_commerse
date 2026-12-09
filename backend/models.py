@@ -8,6 +8,7 @@ from sqlalchemy import (
     Boolean,
     DateTime,
     LargeBinary,
+    text,
 )
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
@@ -506,13 +507,16 @@ class ReviewDB(Base):
     __tablename__ = "reviews"
 
     id = Column(Integer, primary_key=True, index=True)
-    product_id = Column(Integer, ForeignKey("products.id"))
+    product_id = Column(Integer, ForeignKey("products.id"), nullable=True)
     user_id = Column(Integer, ForeignKey("users.id"))
     user_email = Column(String)
     user_name = Column(String)
     rating = Column(Integer)
     comment = Column(String)
     created_at = Column(String)  # Store as ISO string for simplicity
+    source = Column(String, nullable=True, default="website", server_default="website")
+    source_url = Column(String, nullable=True)
+    is_published = Column(Boolean, nullable=False, default=True, server_default=text("true"))
 
 
 class ReviewCreate(BaseModel):
@@ -523,7 +527,6 @@ class ReviewCreate(BaseModel):
     @classmethod
     def sanitize_comment(cls, v):
         return sanitize_html(v)
-
 
 class ReviewResponse(BaseModel):
     id: int
@@ -1224,15 +1227,40 @@ class BlogPostDB(Base):
 
 
 class GallerySessionDB(Base):
-    """A single curated photo gallery session displayed on the public site."""
+    """A curated photo gallery album/session displayed on the public site."""
     __tablename__ = "gallery_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
+    slug = Column(String(160), nullable=True, index=True)
     title = Column(String(160), nullable=False, default="Capture the moment")
     subtitle = Column(String(240), nullable=True, default="")
+    category = Column(String(80), nullable=True, default="Community")
     photos = Column(JSON, nullable=False, default=list)
     is_published = Column(Boolean, nullable=False, default=False)
+    sort_order = Column(Integer, nullable=True, default=0)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class GallerySubmissionDB(Base):
+    """Community-submitted build photos pending or processed through admin moderation."""
+    __tablename__ = "gallery_submissions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    maker_name = Column(String(120), nullable=False, default="")
+    url = Column(String(2048), nullable=False)
+    caption = Column(String(180), nullable=False, default="")
+    tag = Column(String(60), nullable=True, default="Community")
+    project_note = Column(String(400), nullable=True, default="")
+    product_ids = Column(JSON, nullable=False, default=list)
+    session_id = Column(Integer, nullable=False, default=1, index=True)
+    status = Column(String(30), nullable=False, default="pending", index=True)
+    admin_note = Column(String(240), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+
+    user = relationship("UserDB")
 
 
 class BlogPostBase(BaseModel):

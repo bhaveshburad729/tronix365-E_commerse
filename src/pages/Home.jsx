@@ -6,6 +6,8 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import logo from '../assets/logo.webp';
 import SEO from '../components/common/SEO';
+import CustomerReviews from '../components/home/CustomerReviews';
+import GalleryShowcase from '../components/home/GalleryShowcase';
 
 const ThreeDShowcase = React.lazy(() => import('../components/home/ThreeDShowcase'));
 
@@ -74,6 +76,10 @@ const Home = () => {
 
             {/* Featured Products Section - now a component */}
             <FeaturedProducts />
+
+            <CustomerReviews />
+
+            <GalleryShowcase />
 
             {/* Banner / Call to Action */}
             <section className="py-24 relative overflow-hidden bg-gradient-to-b from-tronix-bg via-slate-900/80 to-tronix-bg border-y border-white/10">

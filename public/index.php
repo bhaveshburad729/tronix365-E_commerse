@@ -286,22 +286,96 @@ function loadCatalogBlogs($pdo, $apiUrl) {
     return [];
 }
 
+function loadPublishedGallerySession($pdo, $apiUrl) {
+    $session = null;
+    if ($pdo) {
+        try {
+            $stmt = $pdo->query("SELECT id, slug, title, subtitle, category, photos, is_published, sort_order, updated_at FROM gallery_sessions WHERE is_published = TRUE ORDER BY COALESCE(sort_order, 0) ASC, id ASC LIMIT 1");
+            $row = $stmt->fetch();
+            if (is_array($row)) {
+                $session = $row;
+            }
+        } catch (Throwable $e) {
+            try {
+                $stmt = $pdo->query("SELECT id, title, subtitle, photos, is_published, updated_at FROM gallery_sessions WHERE is_published = TRUE ORDER BY id ASC LIMIT 1");
+                $row = $stmt->fetch();
+                if (is_array($row)) {
+                    $session = $row;
+                }
+            } catch (Throwable $e2) {
+                $session = null;
+            }
+        }
+    }
+    if (!$session) {
+        $response = fetchUrl("$apiUrl/gallery", 5.0);
+        if ($response) {
+            $decoded = json_decode($response, true);
+            if (is_array($decoded) && !empty($decoded['session']) && is_array($decoded['session'])) {
+                $session = $decoded['session'];
+            }
+        }
+    }
+    if (!is_array($session)) {
+        return null;
+    }
+    $photos = $session['photos'] ?? [];
+    if (is_string($photos)) {
+        $decodedPhotos = json_decode($photos, true);
+        $photos = is_array($decodedPhotos) ? $decodedPhotos : [];
+    }
+    $session['photos'] = is_array($photos) ? array_values(array_filter($photos, 'is_array')) : [];
+    return $session;
+}
+
 // DYNAMIC SITEMAP INTERCEPTION (Queries Neon DB directly to avoid Render timeouts)
 if ($path === 'sitemap.xml') {
     header("Content-Type: application/xml; charset=utf-8");
     $products = loadCatalogProducts($pdo, $apiUrl);
     $blogs = loadCatalogBlogs($pdo, $apiUrl);
+    $gallerySession = loadPublishedGallerySession($pdo, $apiUrl);
     
     $staticRoutes = ['', '/shop', '/categories', '/blogs', '/gallery', '/tower-orders', '/about', '/contact', '/terms', '/privacy', '/return-refund'];
     $categoryRoutes = loadCatalogCategories($pdo, $apiUrl);
     
     $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
     
     foreach ($staticRoutes as $r) {
-        $priority = ($r === '') ? '1.0' : (($r === '/shop' || $r === '/categories' || $r === '/blogs') ? '0.8' : '0.5');
+        $priority = ($r === '') ? '1.0' : (($r === '/shop' || $r === '/categories' || $r === '/blogs') ? '0.8' : ($r === '/gallery' ? '0.7' : '0.5'));
         $loc = ($r === '') ? "$baseUrl/" : "$baseUrl$r";
-        $xml .= "  <url>\n    <loc>$loc</loc>\n    <changefreq>daily</changefreq>\n    <priority>$priority</priority>\n  </url>\n";
+        if ($r === '/gallery') {
+            $galleryImagesXml = '';
+            $galleryTitle = is_array($gallerySession) ? plainTextMeta($gallerySession['title'] ?? '') : '';
+            $galleryPhotos = (is_array($gallerySession) && is_array($gallerySession['photos'] ?? null)) ? $gallerySession['photos'] : [];
+            foreach ($galleryPhotos as $gp) {
+                $resolvedImg = resolveFeedImageUrl($gp['url'] ?? '', $apiUrl);
+                if (!$resolvedImg) continue;
+                $rawCap = plainTextMeta($gp['caption'] ?? '');
+                $rawMaker = plainTextMeta($gp['maker_name'] ?? '');
+                $imgCaption = $rawCap;
+                if ($rawMaker !== '') {
+                    $imgCaption = $imgCaption !== '' ? "$imgCaption — Built by $rawMaker" : "Built by $rawMaker";
+                }
+                $galleryImagesXml .= "    <image:image>\n";
+                $galleryImagesXml .= "      <image:loc>" . xmlEscapeStr($resolvedImg) . "</image:loc>\n";
+                if ($imgCaption !== '') {
+                    $galleryImagesXml .= "      <image:caption>" . xmlEscapeStr($imgCaption) . "</image:caption>\n";
+                }
+                $imgTitle = $rawCap !== '' ? $rawCap : $galleryTitle;
+                if ($imgTitle !== '') {
+                    $galleryImagesXml .= "      <image:title>" . xmlEscapeStr($imgTitle) . "</image:title>\n";
+                }
+                $galleryImagesXml .= "    </image:image>\n";
+            }
+            $lastmodXml = '';
+            if (is_array($gallerySession) && !empty($gallerySession['updated_at'])) {
+                $lastmodXml = "    <lastmod>" . xmlEscapeStr(substr((string)$gallerySession['updated_at'], 0, 10)) . "</lastmod>\n";
+            }
+            $xml .= "  <url>\n    <loc>" . xmlEscapeStr($loc) . "</loc>\n$lastmodXml    <changefreq>daily</changefreq>\n    <priority>$priority</priority>\n$galleryImagesXml  </url>\n";
+        } else {
+            $xml .= "  <url>\n    <loc>$loc</loc>\n    <changefreq>daily</changefreq>\n    <priority>$priority</priority>\n  </url>\n";
+        }
     }
     
     foreach ($categoryRoutes as $r) {
@@ -686,6 +760,85 @@ function buildBlogSsrBody($post, $baseUrl, $canonicalUrl) {
         . $componentsHtml
         . "  </article>\n"
         . "  <p><a href=\"" . escapeMeta($canonicalUrl) . "\">$bTitle</a> | <a href=\"" . escapeMeta("$baseUrl/shop") . "\">Shop Electronic Components</a></p>\n"
+        . "</main>";
+}
+
+function buildGalleryPhotoUrl($baseUrl, $canonicalUrl, $gallerySession, $photo) {
+    $sSlug = '';
+    if (is_array($gallerySession)) {
+        $sSlug = trim((string)($gallerySession['slug'] ?? ''));
+        if ($sSlug === '' && !empty($gallerySession['id'])) {
+            $sSlug = (string)$gallerySession['id'];
+        }
+    }
+    $photoId = is_array($photo) ? trim((string)($photo['id'] ?? '')) : '';
+    $queryParts = [];
+    if ($sSlug !== '') {
+        $queryParts[] = 'session=' . rawurlencode($sSlug);
+    }
+    if ($photoId !== '') {
+        $queryParts[] = 'photo=' . rawurlencode($photoId);
+    }
+    return !empty($queryParts) ? "$baseUrl/gallery?" . implode('&', $queryParts) : $canonicalUrl;
+}
+
+function buildGallerySsrBody($gallerySession, $baseUrl, $apiUrl, $canonicalUrl, $fallbackTitle, $fallbackDescription) {
+    $sTitle = is_array($gallerySession) ? plainTextMeta($gallerySession['title'] ?? '') : '';
+    if ($sTitle === '') {
+        $sTitle = $fallbackTitle;
+    }
+    $sSubtitle = is_array($gallerySession) ? plainTextMeta($gallerySession['subtitle'] ?? '') : '';
+    if ($sSubtitle === '') {
+        $sSubtitle = $fallbackDescription;
+    }
+    $sCategory = is_array($gallerySession) ? plainTextMeta($gallerySession['category'] ?? '') : '';
+    $photos = (is_array($gallerySession) && is_array($gallerySession['photos'] ?? null))
+        ? $gallerySession['photos']
+        : [];
+
+    $figuresHtml = '';
+    $index = 0;
+    foreach ($photos as $gp) {
+        if (!is_array($gp)) continue;
+        $resolvedImg = resolveFeedImageUrl($gp['url'] ?? '', $apiUrl);
+        if (!$resolvedImg) continue;
+        $index++;
+        $caption = plainTextMeta($gp['caption'] ?? '');
+        $maker = plainTextMeta($gp['maker_name'] ?? '');
+        $tag = plainTextMeta($gp['tag'] ?? '');
+        $altText = $caption !== '' ? $caption : "$sTitle — Build $index";
+        $photoUrl = buildGalleryPhotoUrl($baseUrl, $canonicalUrl, $gallerySession, $gp);
+
+        $metaBits = [];
+        if ($maker !== '') {
+            $metaBits[] = 'by ' . escapeMeta($maker);
+        }
+        if ($tag !== '') {
+            $metaBits[] = escapeMeta($tag);
+        }
+        $captionLine = escapeMeta($altText);
+        if (!empty($metaBits)) {
+            $captionLine .= ' (' . implode(' · ', $metaBits) . ')';
+        }
+
+        $figuresHtml .= "      <figure style=\"margin:0 0 18px;\">\n"
+            . "        <a href=\"" . escapeMeta($photoUrl) . "\"><img src=\"" . escapeMeta($resolvedImg) . "\" alt=\"" . escapeMeta($altText) . "\" loading=\"lazy\" /></a>\n"
+            . "        <figcaption><a href=\"" . escapeMeta($photoUrl) . "\">$captionLine</a></figcaption>\n"
+            . "      </figure>\n";
+    }
+
+    $gallerySection = $figuresHtml !== ''
+        ? "  <section aria-label=\"" . escapeMeta($sTitle) . "\">\n    <h2>Community Hardware Showcase ($index Photos)</h2>\n$figuresHtml  </section>\n"
+        : "  <section><p>Community build photos will be published here soon.</p></section>\n";
+
+    $categoryLine = $sCategory !== '' ? "<p><strong>Category:</strong> " . escapeMeta($sCategory) . "</p>\n  " : '';
+
+    return "<main style=\"background:#09090b;color:#f4f4f5;font-family:system-ui,sans-serif;padding:24px;max-width:1100px;margin:0 auto;\">\n"
+        . "  <nav aria-label=\"Breadcrumb\"><a href=\"" . escapeMeta("$baseUrl/") . "\">Home</a> &gt; <span>Community Gallery</span></nav>\n"
+        . "  <h1>" . escapeMeta($sTitle) . "</h1>\n"
+        . "  $categoryLine<p>" . escapeMeta($sSubtitle) . "</p>\n"
+        . $gallerySection
+        . "  <p><a href=\"" . escapeMeta($canonicalUrl) . "\">" . escapeMeta($sTitle) . "</a> | <a href=\"" . escapeMeta("$baseUrl/shop") . "\">Shop Electronic Components</a> | <a href=\"" . escapeMeta("$baseUrl/blogs") . "\">Engineering Blog</a></p>\n"
         . "</main>";
 }
 
@@ -1321,8 +1474,103 @@ if (preg_match('/^product\/([^\/]+)$/', $path, $matches)) {
     $description = "Find the perfect microcontrollers, development boards, sensors, and robotics parts for your project categorized for easy browsing.";
 } else if ($path === 'gallery') {
     $url = "$baseUrl/gallery";
-    $title = "Community Builds & Hardware Gallery | Tronix365";
-    $description = "Explore custom electronics prototypes, robotics builds, and IoT hardware projects shared by the Tronix365 maker community.";
+    $defaultGalleryTitle = "Community Builds & Hardware Gallery";
+    $defaultGalleryDesc = "Explore custom electronics prototypes, robotics builds, and IoT hardware projects shared by the Tronix365 maker community.";
+    $title = "$defaultGalleryTitle | Tronix365";
+    $description = $defaultGalleryDesc;
+
+    $gallerySession = loadPublishedGallerySession($pdo, $apiUrl);
+    $sessionTitle = is_array($gallerySession) ? plainTextMeta($gallerySession['title'] ?? '') : '';
+    $sessionSubtitle = is_array($gallerySession) ? plainTextMeta($gallerySession['subtitle'] ?? '') : '';
+
+    if ($sessionTitle !== '') {
+        $title = "$sessionTitle | Community Gallery | Tronix365";
+    }
+    if ($sessionSubtitle !== '') {
+        $description = substr($sessionSubtitle, 0, 160);
+    }
+
+    $galleryPhotos = (is_array($gallerySession) && is_array($gallerySession['photos'] ?? null))
+        ? $gallerySession['photos']
+        : [];
+    $firstGalleryImage = null;
+    $imageObjects = [];
+    $photoIdx = 0;
+
+    foreach ($galleryPhotos as $gp) {
+        if (!is_array($gp)) continue;
+        $resolvedImg = resolveFeedImageUrl($gp['url'] ?? '', $apiUrl);
+        if (!$resolvedImg) continue;
+        if ($firstGalleryImage === null) {
+            $firstGalleryImage = $resolvedImg;
+            $image = $firstGalleryImage;
+        }
+        $photoIdx++;
+        $cap = plainTextMeta($gp['caption'] ?? '');
+        $maker = plainTextMeta($gp['maker_name'] ?? '');
+        $imgName = $cap !== '' ? $cap : (($sessionTitle !== '' ? $sessionTitle : $defaultGalleryTitle) . " — Frame $photoIdx");
+        $photoUrl = buildGalleryPhotoUrl($baseUrl, $url, $gallerySession, $gp);
+
+        $imgObject = [
+            "@type" => "ImageObject",
+            "contentUrl" => $resolvedImg,
+            "url" => $photoUrl,
+            "name" => $imgName,
+        ];
+        if ($cap !== '') {
+            $imgObject["caption"] = $cap;
+        }
+        if ($maker !== '') {
+            $imgObject["creator"] = [
+                "@type" => "Person",
+                "name" => $maker,
+            ];
+        }
+        $imageObjects[] = $imgObject;
+    }
+
+    $gallerySchema = [
+        "@context" => "https://schema.org",
+        "@type" => ["CollectionPage", "ImageGallery"],
+        "name" => $sessionTitle !== '' ? $sessionTitle : $defaultGalleryTitle,
+        "description" => $description,
+        "url" => $url,
+        "isPartOf" => [
+            "@type" => "WebSite",
+            "name" => "Tronix365",
+            "url" => "$baseUrl/",
+        ],
+        "publisher" => [
+            "@type" => "Organization",
+            "name" => "Tronix365",
+            "logo" => ["@type" => "ImageObject", "url" => "$baseUrl/Tronix3650final_circular.png"],
+        ],
+    ];
+    if ($firstGalleryImage !== null) {
+        $gallerySchema["primaryImageOfPage"] = [
+            "@type" => "ImageObject",
+            "url" => $firstGalleryImage,
+        ];
+    }
+    if (!empty($imageObjects)) {
+        $gallerySchema["associatedMedia"] = $imageObjects;
+    }
+    if (is_array($gallerySession) && !empty($gallerySession['updated_at'])) {
+        $gallerySchema["dateModified"] = substr((string)$gallerySession['updated_at'], 0, 10);
+    }
+
+    $galleryBreadcrumb = [
+        "@context" => "https://schema.org",
+        "@type" => "BreadcrumbList",
+        "itemListElement" => [
+            ["@type" => "ListItem", "position" => 1, "name" => "Home", "item" => "$baseUrl/"],
+            ["@type" => "ListItem", "position" => 2, "name" => "Community Gallery", "item" => $url],
+        ],
+    ];
+
+    $extraHead .= "\n<script type=\"application/ld+json\">" . json_encode($gallerySchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . "</script>";
+    $extraHead .= "\n<script type=\"application/ld+json\">" . json_encode($galleryBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . "</script>";
+    $ssrBody = buildGallerySsrBody($gallerySession, $baseUrl, $apiUrl, $url, $defaultGalleryTitle, $defaultGalleryDesc);
 } else if ($path === 'tower-orders') {
     $url = "$baseUrl/tower-orders";
     $title = "Tower Order & On-Demand Sourcing | Tronix365";

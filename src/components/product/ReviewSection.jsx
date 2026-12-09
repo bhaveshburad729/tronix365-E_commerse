@@ -69,7 +69,7 @@ const ReviewSection = ({ productId, onStatsChange }) => {
                 user_name: userName
             });
 
-            toast.success('Review submitted successfully!');
+            toast.success('Review submitted. It will appear after approval.');
             setComment('');
             setRating(5);
             fetchReviews(); // Refresh list

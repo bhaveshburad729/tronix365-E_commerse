@@ -112,6 +112,11 @@ Tronix365 is a state-of-the-art, full-stack e-commerce web application engineere
   - **Delete Primary Image & Secondary Views**: Explicit, high-visibility `[🗑 Delete Cover]` button on the primary image and `[🗑 Delete Primary Cover]` in the gallery header. Deleting the primary cover automatically promotes the subsequent image as the new primary catalog cover, with zero data loss or broken links. Individual views have dedicated `[🗑 Delete]` buttons with red border styling, and a header `[Clear All]` action is provided for bulk management.
   - **Reorder & Direct CDN Input**: Dedicated `[← Left]` and `[Right →]` reorder buttons with disabled edge states, alongside a full-width Direct CDN URL input and a prominent `[+ Add URL]` action button that never wraps or truncates.
   - **Interactive Upload Tile**: Dashed `+ Add Another Image (PNG, JPG, WEBP to CDN)` card at the end of the gallery with instant file dialog trigger.
+- **Community Gallery & Builds Exhibition (`/gallery`)**:
+  - **Obsidian Slate + Electric Violet + Hardware Cyan Design System (`Gallery.jsx`, `Gallery.css`)**: Paired with **Space Grotesk** (display), **DM Sans / Inter** (UI & captions), and **Space Mono** (frame counters & tags) loaded in `index.html`, Bento skeleton loading, tag filter pills, multi-album switcher, responsive Cloudinary image delivery (`getGalleryImageUrl`), and EXIF auto-orientation (`process_image`).
+  - **Pro Lightbox & Shoppable Hardware Tags**: Keyboard/touch-swipe lightbox with URL deep-linking (`?session=...&photo=...`), share link copy, maker credits, thumbnail strip, and clickable **"Parts Used in This Build"** product chips linking to catalog items.
+  - **Admin Gallery Studio (`GalleryManager.jsx`, `GalleryManager.css`)**: Incremental 1–18 photo uploads, drag-and-drop & single-tile replacement, caption/tag/maker/product-used tagging, fixed pan+zoom framing editor, auto-balance Bento layout, draft/published toggle, multi-album CRUD, orphaned media cleanup, and **Community Submissions** approval/rejection queue.
+  - **Homepage Showcase & SEO (`GalleryShowcase.jsx`, `public/index.php`)**: Compact homepage preview strip linking to `/gallery`, Footer navigation link, server-side `CollectionPage`/`ImageGallery` JSON-LD + semantic HTML rendering, and `<image:image>` sitemap integration.
 - **Google Customer Reviews Opt-In Integration**: Official Google Merchant Center post-checkout survey integration (Merchant ID: `5820417048`) on the order confirmation screen.
 - **Google Tag & E-Commerce Conversion Analytics (`GTM-NSSJC7GP`)**:
   - **Base Google Tag (`index.html`)**: Installed `GTM-NSSJC7GP` immediately after `<head>` for Google Ads and GA4 verification.
@@ -507,6 +512,7 @@ tronix365-E_commerse/
 │   │   ├── coupon_routes.py
 │   │   ├── bundle_routes.py
 │   │   ├── review_routes.py
+│   │   ├── gallery_routes.py
 │   │   ├── address_routes.py
 │   │   ├── admin_routes.py
 │   │   ├── cron_routes.py
@@ -637,6 +643,13 @@ FastAPI generates interactive documentation at [http://127.0.0.1:8000/docs](http
     python scripts/reset_admin_password.py --email "admin@tronix365.in" --password "YourAdminPassword"
     ```
     *Verifies and securely resets the primary system admin account password in the PostgreSQL database if it ever changes or drifts.*
+- **Community Gallery & Submissions (`/gallery`)**:
+  - `GET /gallery` - Fetch published gallery album (supports `?session_id=` or `?slug=`) with hydrated `products` and published `sessions` list
+  - `GET /admin/gallery` / `PUT /admin/gallery` - Admin retrieval and save/publish (`is_published`, multi-album `session_id`, up to 18 photos, automatic orphan media cleanup)
+  - `POST /admin/gallery/sessions` / `DELETE /admin/gallery/sessions/{session_id}` - Create or delete additional curated gallery albums
+  - `POST /gallery/submit-upload` / `POST /gallery/submit` - Rate-limited authenticated community photo upload & project submission (queued as `pending`)
+  - `GET /admin/gallery/submissions` / `POST /admin/gallery/submissions/{id}/approve|reject` - Admin moderation queue with optional insertion into a target gallery album
+  - **Automated Tests (`backend/test_gallery_routes.py`)**: Run `backend\myenv\Scripts\python.exe -m pytest backend\test_gallery_routes.py -v` to verify EXIF transpose, upload role permissions, auth guards, validation, product hydration, multi-session CRUD, orphan cleanup, and community moderation.
 
 ---
 

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>Tronix365 · Raspberry Pi 4 Model Preview</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; background: #07111f; color: #e9f1ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; background: radial-gradient(ellipse at 50% 46%, #142039 0%, #0a1424 42%, #060d18 100%); }
+    .shell { width: min(1320px, 100%); min-height: 100svh; margin: 0 auto; padding: 24px clamp(14px, 3vw, 40px) 30px; display: grid; grid-template-rows: auto auto minmax(420px, 1fr) auto; gap: 18px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { color: #fff; font-size: 13px; font-weight: 800; letter-spacing: .16em; }
+    .brand span { color: #9d7bff; }
+    .eyebrow { margin-top: 6px; color: #7e91ac; font-size: 11px; letter-spacing: .13em; text-transform: uppercase; }
+    .status { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #293b56; border-radius: 999px; padding: 8px 12px; background: #0d1929cc; color: #b8c6db; font-size: 12px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #75849a; }
+    .status.ok .dot { background: #38e0cc; box-shadow: 0 0 12px #38e0cc; }
+    .status.fail { border-color: #743b54; color: #ffb4c7; }
+    .status.fail .dot { background: #ff6487; }
+    .intro { display: flex; justify-content: space-between; align-items: end; gap: 20px; }
+    h1 { margin: 0; font-size: clamp(22px, 3vw, 36px); letter-spacing: -.04em; line-height: 1.1; }
+    h1 span { color: #b09aff; }
+    .sub { color: #90a0b7; font-size: 13px; margin: 8px 0 0; }
+    .stats { display: flex; gap: 8px; flex-wrap: wrap; justify-content: end; }
+    .chip { border: 1px solid #253751; background: #0b1726cc; border-radius: 9px; color: #9fb0c8; padding: 8px 10px; font-size: 11px; white-space: nowrap; }
+    .chip b { color: #e8f3ff; font-weight: 700; }
+    .stage { position: relative; min-height: 420px; overflow: hidden; border: 1px solid #253550; border-radius: 18px; background: linear-gradient(145deg, #0c1727aa, #10102aaa); box-shadow: inset 0 0 60px #050b16aa, 0 24px 80px #02061166; }
+    #view { display: block; width: 100%; height: 100%; min-height: 420px; touch-action: none; }
+    .stage:after { content: ""; pointer-events: none; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #ffffff05; }
+    .help { position: absolute; left: 16px; bottom: 14px; color: #7589a3; font-size: 11px; pointer-events: none; }
+    .error { position: absolute; left: 12px; right: 12px; top: 12px; display: none; padding: 10px 12px; border: 1px solid #744056; border-radius: 10px; background: #241321eF; color: #ffc0d0; font: 12px/1.45 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .error.show { display: block; }
+    footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .controls, .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    button { appearance: none; border: 1px solid #263954; background: #0c1929; color: #bdcbe0; border-radius: 8px; padding: 8px 11px; cursor: pointer; font: inherit; font-size: 11px; transition: border-color .15s, color .15s, background .15s; }
+    button:hover, button:focus-visible { border-color: #8a6aff; color: #fff; outline: none; background: #191a35; }
+    button.active { border-color: #42dccc88; color: #67edde; background: #0a272c; }
+    .footnote { color: #647790; font-size: 10px; text-align: right; }
+    @media (max-width: 700px) {
+      .shell { min-height: 100svh; padding: 16px 12px 20px; grid-template-rows: auto auto minmax(390px, 1fr) auto; gap: 12px; }
+      header { align-items: start; }
+      .status { font-size: 10px; padding: 7px 9px; }
+      .intro { display: block; }
+      .stats { justify-content: start; margin-top: 12px; }
+      .chip { padding: 7px 8px; }
+      .stage, #view { min-height: 390px; }
+      footer { display: block; }
+      .actions { margin-top: 8px; }
+      .controls { gap: 5px; }
+      button { padding: 8px 9px; }
+      .footnote { margin-top: 10px; text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div><div class="brand">TRONIX<span>365</span></div><div class="eyebrow">Isolated GLB preview</div></div>
+      <div id="status" class="status"><i class="dot"></i><span id="statusText">Starting renderer…</span></div>
+    </header>
+    <section class="intro">
+      <div><h1>Raspberry Pi 4 <span>Model B</span></h1><p class="sub">Assembly inspection · Three.js GLTFLoader</p></div>
+      <div class="stats"><div class="chip">Assembly nodes <b id="meshCount">—</b></div><div class="chip">Materials <b id="materialCount">—</b></div><div class="chip">Draw calls <b id="drawCalls">—</b></div></div>
+    </section>
+    <section class="stage" aria-label="Interactive Raspberry Pi model preview">
+      <canvas id="view"></canvas>
+      <div class="help">Drag to orbit · scroll or pinch to zoom</div>
+      <div id="error" class="error"></div>
+    </section>
+    <footer>
+      <div class="controls" aria-label="Camera views">
+        <button data-view="iso" class="active">Orbit</button><button data-view="top">Top</button><button data-view="bottom">Bottom</button><button data-view="front">Front</button><button data-view="back">Back</button><button data-view="left">Left</button><button data-view="right">Right</button>
+      </div>
+      <div class="actions"><button id="reset">Reset view</button></div>
+      <div class="footnote">Pinned Three.js r160 for this test only · no app dependencies added</div>
+    </footer>
+  </main>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const status = document.querySelector('#status');
+    const statusText = document.querySelector('#statusText');
+    const errorBox = document.querySelector('#error');
+    const canvas = document.querySelector('#view');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#091321');
+    scene.fog = new THREE.Fog('#091321', 0.35, 0.85);
+
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.0001, 20);
+    camera.up.set(0, 1, 0);
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.92;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    scene.add(new THREE.HemisphereLight('#dce9ff', '#25233d', 0.85));
+    const key = new THREE.DirectionalLight('#fff4df', 1.65);
+    key.position.set(-0.14, 0.19, 0.13);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.left = key.shadow.camera.bottom = -0.18;
+    key.shadow.camera.right = key.shadow.camera.top = 0.18;
+    key.shadow.bias = -0.00008;
+    key.shadow.normalBias = 0.012;
+    scene.add(key);
+    const fill = new THREE.DirectionalLight('#8e75ff', 0.52);
+    fill.position.set(0.15, 0.08, -0.12);
+    scene.add(fill);
+    const rim = new THREE.PointLight('#49d9e8', 0.72, 0.42);
+    rim.position.set(0.04, 0.12, -0.13);
+    scene.add(rim);
+
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), new THREE.MeshStandardMaterial({ color: '#080d16', roughness: 0.92, metalness: 0.0 }));
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    ground.position.y = -0.0125;
+    scene.add(ground);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.enablePan = false;
+    controls.minPolarAngle = 0.03;
+    controls.maxPolarAngle = Math.PI - 0.03;
+
+    let model = null;
+    let modelRadius = 0.09;
+    const initialPosition = new THREE.Vector3();
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      renderer.setSize(rect.width, rect.height, false);
+      camera.aspect = rect.width / rect.height;
+      camera.updateProjectionMatrix();
+    }
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(canvas);
+    window.addEventListener('resize', resize);
+    resize();
+
+    function setStatus(text, state = '') {
+      statusText.textContent = text;
+      status.className = `status ${state}`;
+    }
+    window.__renderErrors = [];
+    const originalConsoleError = console.error.bind(console);
+    console.error = (...args) => { window.__renderErrors.push(args.map(String).join(' ')); originalConsoleError(...args); };
+    function showError(message) {
+      window.__renderErrors.push(String(message));
+      errorBox.textContent += `${errorBox.textContent ? '\n' : ''}${message}`;
+      errorBox.classList.add('show');
+      setStatus('Preview error', 'fail');
+    }
+    window.addEventListener('error', event => showError(event.message || 'Window error'));
+    window.addEventListener('unhandledrejection', event => showError(String(event.reason?.message || event.reason)));
+
+    function moveCamera(name) {
+      const d = modelRadius * 2.8;
+      const up = new THREE.Vector3(0, 1, 0);
+      const positions = {
+      iso: [initialPosition.x, initialPosition.y, initialPosition.z],
+        top: [0, d, 0.00001], bottom: [0, -d, 0.00001],
+        front: [0, 0.025, d], back: [0, 0.025, -d],
+        left: [-d, 0.025, 0], right: [d, 0.025, 0]
+      };
+      if (name === 'top') camera.up.set(0, 0, -1);
+      else if (name === 'bottom') camera.up.set(0, 0, 1);
+      else camera.up.copy(up);
+      camera.position.set(...positions[name]);
+      controls.target.set(0, 0, 0);
+      controls.update();
+      document.querySelectorAll('[data-view]').forEach(button => button.classList.toggle('active', button.dataset.view === name));
+    }
+    document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => moveCamera(button.dataset.view)));
+    document.querySelector('#reset').addEventListener('click', () => moveCamera('iso'));
+
+    const manager = new THREE.LoadingManager();
+    manager.onError = url => showError(`Network load failed: ${url}`);
+    setStatus('Loading GLB…');
+    new GLTFLoader(manager).load(
+      './models/raspberry-pi-4-model-b.glb',
+      gltf => {
+        model = gltf.scene;
+        model.traverse(object => {
+          if (!object.isMesh) return;
+          object.castShadow = true;
+          object.receiveShadow = true;
+          if (object.material) {
+            const materials = Array.isArray(object.material) ? object.material : [object.material];
+            for (const material of materials) {
+              material.needsUpdate = true;
+              if (material.color && 'roughness' in material) {
+                const c = material.color;
+                const max = Math.max(c.r, c.g, c.b), min = Math.min(c.r, c.g, c.b);
+                const saturation = max ? (max - min) / max : 0;
+                const metallicHardware = saturation < 0.16 && max > 0.18;
+                material.roughness = metallicHardware ? 0.36 : 0.58;
+                material.metalness = metallicHardware ? 0.24 : 0.06;
+              }
+            }
+          }
+        });
+        const bounds = new THREE.Box3().setFromObject(model);
+        const center = bounds.getCenter(new THREE.Vector3());
+        const size = bounds.getSize(new THREE.Vector3());
+        modelRadius = size.length() / 2;
+        const meshObjects = [];
+        const usedMaterials = new Set();
+        let triangles = 0;
+        model.traverse(object => {
+          if (!object.isMesh) return;
+          meshObjects.push(object);
+          for (const m of (Array.isArray(object.material) ? object.material : [object.material])) usedMaterials.add(m);
+          const geometry = object.geometry;
+          triangles += geometry.index ? geometry.index.count / 3 : (geometry.attributes.position?.count || 0) / 3;
+        });
+        scene.add(model);
+        const groundBox = new THREE.Box3().setFromObject(model);
+        ground.position.y = groundBox.min.y - 0.002;
+        document.querySelector('#meshCount').textContent = `${gltf.scene.children.length} / 19`;
+        document.querySelector('#materialCount').textContent = `${usedMaterials.size} / 17`;
+        initialPosition.set(modelRadius * 1.55, modelRadius * 1.45, modelRadius * 2.15);
+        camera.near = modelRadius / 100;
+        camera.far = modelRadius * 30;
+        camera.updateProjectionMatrix();
+        moveCamera('iso');
+        setStatus(`Loaded · ${Math.round(triangles).toLocaleString()} triangles`, 'ok');
+        window.__modelTest = { loaded: true, nodeCount: gltf.scene.children.length, meshCount: meshObjects.length, materialCount: usedMaterials.size, triangles: Math.round(triangles), center: center.toArray(), size: size.toArray(), drawCalls: null, errors: window.__renderErrors };
+      },
+      undefined,
+      error => showError(error?.message || 'GLTFLoader could not load the model')
+    );
+
+    let lastStatsUpdate = 0;
+    renderer.setAnimationLoop(() => {
+      controls.update();
+      renderer.render(scene, camera);
+      if (window.__modelTest) {
+        window.__modelTest.drawCalls = renderer.info.render.calls;
+        window.__modelTest.frame = renderer.info.render.frame;
+        const now = performance.now();
+        if (now - lastStatsUpdate > 500) {
+          document.querySelector('#drawCalls').textContent = window.__modelTest.drawCalls;
+          lastStatsUpdate = now;
+        }
+      }
+    });
+  </script>
+</body>
+</html>

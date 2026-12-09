@@ -55,9 +55,10 @@ def auto_migrate():
                     default_clause = ""
                     if column.server_default is not None:
                         # Simple server default check
-                        default_clause = f" DEFAULT {column.server_default.arg}"
+                        default_value = getattr(column.server_default, "arg", column.server_default)
+                        default_clause = f" DEFAULT {default_value}"
                     
-                    alter_query = f"ALTER TABLE {table_name} ADD COLUMN {col_name} {sql_type}"
+                    alter_query = f"ALTER TABLE {table_name} ADD COLUMN {col_name} {sql_type}{default_clause}"
                     print(f"Column '{col_name}' is missing in DB. Running: {alter_query}")
                     try:
                         conn.execute(text(alter_query))
