@@ -502,95 +502,101 @@ const UserDashboard = () => {
     }
 
     return (
-        <div className="min-h-screen pt-20 sm:pt-24 pb-12 px-3 sm:px-6 lg:px-8 bg-tronix-bg">
+        <div className="min-h-screen pt-20 sm:pt-24 pb-16 px-4 sm:px-6 lg:px-8 bg-paper text-ink">
             <div className="max-w-7xl mx-auto">
 
                 {/* Mobile Profile & Tab Bar (< md) */}
                 <div className="md:hidden space-y-3 mb-6">
                     {/* Compact Profile Header */}
-                    <div className="bg-tronix-card border border-white/10 rounded-2xl p-4 flex items-center justify-between shadow-lg">
-                        <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 rounded-full relative overflow-hidden bg-tronix-primary/20 border-2 border-tronix-primary/30 flex items-center justify-center flex-shrink-0">
+                    <div className="bg-stage border border-hairline rounded-xl p-4 flex items-center justify-between">
+                        <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-11 h-11 rounded-full relative overflow-hidden bg-paper border border-hairline flex items-center justify-center flex-shrink-0">
                                 {user?.profile_picture ? (
                                     <img src={getImageUrl(user.profile_picture)} alt={user?.full_name} className="w-full h-full object-cover" />
                                 ) : (
-                                    <span className="text-lg font-bold text-tronix-primary">
+                                    <span className="font-display text-base font-bold text-ink">
                                         {user?.full_name?.charAt(0).toUpperCase()}
                                     </span>
                                 )}
                             </div>
                             <div className="min-w-0">
-                                <h2 className="text-base font-bold text-white truncate">{user?.full_name}</h2>
-                                <p className="text-gray-400 text-xs truncate">{user?.email}</p>
+                                <h2 className="font-display text-base font-semibold text-ink truncate">{user?.full_name}</h2>
+                                <p className="text-ink-muted text-xs truncate">{user?.email}</p>
                             </div>
                         </div>
                         <button
+                            type="button"
                             onClick={handleLogout}
-                            className="p-2 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 transition-colors"
+                            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-colors cursor-pointer"
                             title="Logout"
+                            aria-label="Logout"
                         >
-                            <LogOut size={18} />
+                            <LogOut size={17} />
                         </button>
                     </div>
 
                     {/* Mobile Horizontal Scrolling Tabs */}
                     <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
                         <button
+                            type="button"
                             onClick={() => setActiveTab('orders')}
-                            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
+                            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors border cursor-pointer ${
                                 activeTab === 'orders'
-                                    ? 'bg-tronix-primary text-white border-tronix-primary shadow-md shadow-tronix-primary/30'
-                                    : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10'
+                                    ? 'bg-ink text-white border-ink'
+                                    : 'bg-stage text-ink-muted border-hairline hover:text-ink'
                             }`}
                         >
-                            <Package size={15} />
+                            <Package size={14} />
                             <span>My Orders</span>
                         </button>
                         <button
+                            type="button"
                             onClick={() => setActiveTab('tower_orders')}
-                            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
+                            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors border cursor-pointer ${
                                 activeTab === 'tower_orders'
-                                    ? 'bg-violet-600 text-white border-violet-500 shadow-md shadow-violet-600/30'
-                                    : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10'
+                                    ? 'bg-ink text-white border-ink'
+                                    : 'bg-stage text-ink-muted border-hairline hover:text-ink'
                             }`}
                         >
-                            <Factory size={15} />
+                            <Factory size={14} />
                             <span>Tower Orders</span>
                             {towerOrders.length > 0 && (
-                                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
-                                    activeTab === 'tower_orders' ? 'bg-white text-violet-700' : 'bg-violet-600 text-white'
+                                <span className={`font-mono text-[10px] px-1.5 rounded font-bold ${
+                                    activeTab === 'tower_orders' ? 'bg-white text-ink' : 'bg-paper text-ink border border-hairline'
                                 }`}>
                                     {towerOrders.length}
                                 </span>
                             )}
                         </button>
                         <button
+                            type="button"
                             onClick={() => setActiveTab('addresses')}
-                            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
+                            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors border cursor-pointer ${
                                 activeTab === 'addresses'
-                                    ? 'bg-tronix-primary text-white border-tronix-primary shadow-md shadow-tronix-primary/30'
-                                    : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10'
+                                    ? 'bg-ink text-white border-ink'
+                                    : 'bg-stage text-ink-muted border-hairline hover:text-ink'
                             }`}
                         >
-                            <MapPin size={15} />
+                            <MapPin size={14} />
                             <span>Addresses</span>
                             {addresses.length > 0 && (
-                                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
-                                    activeTab === 'addresses' ? 'bg-white text-violet-700' : 'bg-tronix-primary text-white'
+                                <span className={`font-mono text-[10px] px-1.5 rounded font-bold ${
+                                    activeTab === 'addresses' ? 'bg-white text-ink' : 'bg-paper text-ink border border-hairline'
                                 }`}>
                                     {addresses.length}
                                 </span>
                             )}
                         </button>
                         <button
+                            type="button"
                             onClick={() => setActiveTab('profile')}
-                            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
+                            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors border cursor-pointer ${
                                 activeTab === 'profile'
-                                    ? 'bg-tronix-primary text-white border-tronix-primary shadow-md shadow-tronix-primary/30'
-                                    : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10'
+                                    ? 'bg-ink text-white border-ink'
+                                    : 'bg-stage text-ink-muted border-hairline hover:text-ink'
                             }`}
                         >
-                            <User size={15} />
+                            <User size={14} />
                             <span>Profile</span>
                         </button>
                     </div>
@@ -600,65 +606,70 @@ const UserDashboard = () => {
 
                     {/* Desktop Sidebar (hidden on mobile) */}
                     <div className="hidden md:block w-64 space-y-4 flex-shrink-0">
-                        <div className="bg-tronix-card border border-white/10 rounded-xl p-6 text-center">
-                            <div className="w-20 h-20 rounded-full mx-auto mb-4 relative overflow-hidden bg-tronix-primary/20 border-2 border-tronix-primary/30 flex items-center justify-center">
+                        <div className="bg-stage border border-hairline rounded-xl p-6 text-center">
+                            <div className="w-16 h-16 rounded-full mx-auto mb-3 relative overflow-hidden bg-paper border border-hairline flex items-center justify-center">
                                 {user?.profile_picture ? (
                                     <img src={getImageUrl(user.profile_picture)} alt={user?.full_name} className="w-full h-full object-cover" />
                                 ) : (
-                                    <span className="text-2xl font-bold text-tronix-primary">
+                                    <span className="font-display text-xl font-bold text-ink">
                                         {user?.full_name?.charAt(0).toUpperCase()}
                                     </span>
                                 )}
                             </div>
-                            <h2 className="text-xl font-bold text-white truncate">{user?.full_name}</h2>
-                            <p className="text-gray-400 text-sm truncate">{user?.email}</p>
+                            <h2 className="font-display text-lg font-semibold text-ink truncate">{user?.full_name}</h2>
+                            <p className="text-ink-muted text-xs truncate mt-0.5">{user?.email}</p>
                         </div>
 
-                        <div className="bg-tronix-card border border-white/10 rounded-xl overflow-hidden">
+                        <div className="bg-stage border border-hairline rounded-xl overflow-hidden divide-y divide-hairline">
                             <button
+                                type="button"
                                 onClick={() => setActiveTab('orders')}
-                                className={`w-full flex items-center gap-3 px-6 py-4 transition-colors ${activeTab === 'orders' ? 'bg-white/10 text-white font-semibold' : 'text-gray-400 hover:bg-white/5'}`}
+                                className={`w-full flex items-center gap-3 px-5 py-3.5 text-sm transition-colors cursor-pointer ${activeTab === 'orders' ? 'bg-paper text-ink font-semibold' : 'text-ink-muted hover:text-ink hover:bg-paper/50'}`}
                             >
-                                <Package size={20} /> My Orders
+                                <Package size={17} /> My Orders
                             </button>
                             <button
+                                type="button"
                                 onClick={() => setActiveTab('tower_orders')}
-                                className={`w-full flex items-center justify-between px-6 py-4 transition-colors ${activeTab === 'tower_orders' ? 'bg-white/10 text-white font-semibold' : 'text-gray-400 hover:bg-white/5'}`}
+                                className={`w-full flex items-center justify-between px-5 py-3.5 text-sm transition-colors cursor-pointer ${activeTab === 'tower_orders' ? 'bg-paper text-ink font-semibold' : 'text-ink-muted hover:text-ink hover:bg-paper/50'}`}
                             >
                                 <span className="flex items-center gap-3">
-                                    <Factory size={20} /> Tower Orders
+                                    <Factory size={17} /> Tower Orders
                                 </span>
                                 {towerOrders.length > 0 && (
-                                    <span className="bg-violet-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">
+                                    <span className="font-mono bg-brand text-white text-[11px] px-2 py-0.5 rounded font-bold">
                                         {towerOrders.length}
                                     </span>
                                 )}
                             </button>
                             <button
+                                type="button"
                                 onClick={() => setActiveTab('addresses')}
-                                className={`w-full flex items-center justify-between px-6 py-4 transition-colors ${activeTab === 'addresses' ? 'bg-white/10 text-white font-semibold' : 'text-gray-400 hover:bg-white/5'}`}
+                                className={`w-full flex items-center justify-between px-5 py-3.5 text-sm transition-colors cursor-pointer ${activeTab === 'addresses' ? 'bg-paper text-ink font-semibold' : 'text-ink-muted hover:text-ink hover:bg-paper/50'}`}
                             >
                                 <span className="flex items-center gap-3">
-                                    <MapPin size={20} /> Saved Addresses
+                                    <MapPin size={17} /> Saved Addresses
                                 </span>
                                 {addresses.length > 0 && (
-                                    <span className="bg-tronix-primary text-white text-xs px-2 py-0.5 rounded-full font-bold">
+                                    <span className="font-mono bg-ink text-white text-[11px] px-2 py-0.5 rounded font-bold">
                                         {addresses.length}
                                     </span>
                                 )}
                             </button>
                             <button
+                                type="button"
                                 onClick={() => setActiveTab('profile')}
-                                className={`w-full flex items-center gap-3 px-6 py-4 transition-colors ${activeTab === 'profile' ? 'bg-white/10 text-white font-semibold' : 'text-gray-400 hover:bg-white/5'}`}
+                                className={`w-full flex items-center gap-3 px-5 py-3.5 text-sm transition-colors cursor-pointer ${activeTab === 'profile' ? 'bg-paper text-ink font-semibold' : 'text-ink-muted hover:text-ink hover:bg-paper/50'}`}
                             >
-                                <User size={20} /> Profile Details
+                                <User size={17} /> Profile Details
                             </button>
 
                             <button
+                                type="button"
                                 onClick={handleLogout}
-                                className="w-full flex items-center gap-3 px-6 py-4 text-red-400 hover:bg-red-500/10 transition-colors"
+                                className="w-full flex items-center gap-3 px-5 py-3.5 text-sm text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                             >
-                                <LogOut size={20} /> Logout
+                                <LogOut size={17} /> Logout
                             </button>
                         </div>
                     </div>

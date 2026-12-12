@@ -1,101 +1,112 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Package } from 'lucide-react';
+import { Package, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCategories } from '../../hooks/useCategories';
 import { ICON_MAP } from '../admin/CategoryTable';
 
-// Fallback lookup table to guarantee appropriate icon and gradient for all electronic categories
-const CATEGORY_STYLE_DEFAULTS = {
-    'wheels': { icon: 'Disc', color: 'from-amber-500 to-yellow-500' },
-    'wheel': { icon: 'Disc', color: 'from-amber-500 to-yellow-500' },
-    'socket': { icon: 'Plug', color: 'from-blue-500 to-indigo-500' },
-    'sockets': { icon: 'Plug', color: 'from-blue-500 to-indigo-500' },
-    'miscellaneous': { icon: 'Shapes', color: 'from-fuchsia-500 to-purple-600' },
-    'misc': { icon: 'Shapes', color: 'from-fuchsia-500 to-purple-600' },
-    'modules': { icon: 'Cpu', color: 'from-purple-500 to-pink-500' },
-    'module': { icon: 'Cpu', color: 'from-purple-500 to-pink-500' },
-    'connector': { icon: 'Cable', color: 'from-cyan-500 to-teal-500' },
-    'connectors': { icon: 'Cable', color: 'from-cyan-500 to-teal-500' },
-    'keypad': { icon: 'Keyboard', color: 'from-emerald-500 to-teal-600' },
-    'keypads': { icon: 'Keyboard', color: 'from-emerald-500 to-teal-600' },
-    'switches': { icon: 'ToggleLeft', color: 'from-rose-500 to-red-500' },
-    'switch': { icon: 'ToggleLeft', color: 'from-rose-500 to-red-500' },
-    'cables': { icon: 'Cable', color: 'from-indigo-500 to-blue-600' },
-    'cable': { icon: 'Cable', color: 'from-indigo-500 to-blue-600' },
-    'other': { icon: 'MoreHorizontal', color: 'from-pink-500 to-rose-600' },
-    'led': { icon: 'Sun', color: 'from-yellow-400 to-amber-500' },
-    'relays': { icon: 'ToggleLeft', color: 'from-red-500 to-rose-600' },
-    'relay': { icon: 'ToggleLeft', color: 'from-red-500 to-rose-600' },
-    'motors': { icon: 'Zap', color: 'from-amber-500 to-orange-500' },
-    'motor': { icon: 'Zap', color: 'from-amber-500 to-orange-500' },
-    'sensors': { icon: 'Wifi', color: 'from-cyan-500 to-blue-500' },
-    'sensor': { icon: 'Wifi', color: 'from-cyan-500 to-blue-500' },
-    'displays': { icon: 'Monitor', color: 'from-indigo-500 to-violet-500' },
-    'display': { icon: 'Monitor', color: 'from-indigo-500 to-violet-500' },
-    'battery': { icon: 'Battery', color: 'from-emerald-500 to-teal-500' },
-    'batteries': { icon: 'Battery', color: 'from-emerald-500 to-teal-500' },
-    'development boards': { icon: 'CircuitBoard', color: 'from-violet-500 to-fuchsia-500' }
+const CATEGORY_ICON_DEFAULTS = {
+    wheels: 'Disc',
+    wheel: 'Disc',
+    socket: 'Plug',
+    sockets: 'Plug',
+    miscellaneous: 'Shapes',
+    misc: 'Shapes',
+    modules: 'Cpu',
+    module: 'Cpu',
+    connector: 'Cable',
+    connectors: 'Cable',
+    keypad: 'Keyboard',
+    keypads: 'Keyboard',
+    switches: 'ToggleLeft',
+    switch: 'ToggleLeft',
+    cables: 'Cable',
+    cable: 'Cable',
+    other: 'MoreHorizontal',
+    led: 'Sun',
+    relays: 'ToggleLeft',
+    relay: 'ToggleLeft',
+    motors: 'Zap',
+    motor: 'Zap',
+    sensors: 'Wifi',
+    sensor: 'Wifi',
+    displays: 'Monitor',
+    display: 'Monitor',
+    battery: 'Battery',
+    batteries: 'Battery',
+    'development boards': 'CircuitBoard',
 };
 
-const resolveCategoryVisuals = (cat) => {
+const resolveCategoryIcon = (cat) => {
     const norm = (cat.name || '').toLowerCase().trim();
-    const fallback = CATEGORY_STYLE_DEFAULTS[norm] || {};
-
-    // 1. Icon resolution: Prefer cat.icon if valid & not default 'Package'; otherwise use fallback
     let iconKey = cat.icon;
     if (!iconKey || iconKey === 'Package' || !ICON_MAP[iconKey]) {
-        iconKey = fallback.icon || iconKey || 'Shapes';
+        iconKey = CATEGORY_ICON_DEFAULTS[norm] || iconKey || 'Shapes';
     }
-    const IconComponent = ICON_MAP[iconKey] || ICON_MAP['Shapes'] || Package;
-
-    // 2. Color resolution: Prefer cat.color if valid & not default slate; otherwise use fallback
-    let colorGradient = cat.color;
-    if (!colorGradient || colorGradient === 'from-slate-400 to-slate-600') {
-        colorGradient = fallback.color || 'from-violet-500 to-indigo-600';
-    }
-
-    return { IconComponent, colorGradient };
+    return ICON_MAP[iconKey] || ICON_MAP['Shapes'] || Package;
 };
 
 const CategoryGrid = () => {
     const { categories } = useCategories();
+    const activeCategories = categories.filter((c) => c.is_active !== false);
 
     return (
-        <section className="py-20 relative overflow-hidden">
-            {/* Background Gradients */}
-            <div className="absolute top-0 left-1/4 w-96 h-96 bg-tronix-primary/10 rounded-full blur-[100px] pointer-events-none" />
-            <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-tronix-accent/10 rounded-full blur-[100px] pointer-events-none" />
-
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <div className="text-center mb-12">
-                    <h2 className="text-3xl md:text-4xl font-display font-bold text-white mb-4">
-                        Shop By <span className="text-transparent bg-clip-text bg-gradient-to-r from-tronix-primary to-tronix-accent">Category</span>
-                    </h2>
-                    <p className="text-tronix-muted max-w-2xl mx-auto">
-                        Explore our wide range of electronic components, carefully categorized for your convenience.
-                    </p>
+        <section className="py-16 md:py-24 bg-stage text-ink border-b border-hairline">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                    <div>
+                        <h2 className="font-display font-semibold text-2xl sm:text-3xl tracking-[-0.02em] text-ink">
+                            Browse by component
+                        </h2>
+                        <p className="text-sm sm:text-base text-ink-muted mt-2 max-w-xl">
+                            Organized by hardware family for quick BOM lookup and prototyping.
+                        </p>
+                    </div>
+                    <Link
+                        to="/shop"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink hover:text-brand transition-colors shrink-0"
+                    >
+                        <span>Full catalog</span>
+                        <ArrowRight size={15} />
+                    </Link>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-6">
-                    {categories.filter(c => c.is_active !== false).map((cat) => {
-                        const { IconComponent, colorGradient } = resolveCategoryVisuals(cat);
-                        const slug = cat.name.toLowerCase().replace(/\s+/g, '-');
-                        return (
-                            <Link to={`/category/${slug}`} key={cat.id || cat.name}>
-                                <motion.div
-                                    whileHover={{ y: -5 }}
-                                    className="glass-card p-4 sm:p-6 rounded-2xl flex flex-col items-center justify-center text-center h-full group border border-white/5 hover:border-tronix-primary/40 transition-all shadow-lg hover:shadow-tronix-primary/10"
+                {activeCategories.length > 0 ? (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 border-t border-l border-hairline">
+                        {activeCategories.map((cat) => {
+                            const IconComponent = resolveCategoryIcon(cat);
+                            const slug = cat.name.toLowerCase().replace(/\s+/g, '-');
+                            return (
+                                <Link
+                                    to={`/category/${slug}`}
+                                    key={cat.id || cat.name}
+                                    className="group p-5 sm:p-6 bg-stage hover:bg-paper border-r border-b border-hairline flex items-center gap-4 transition-colors"
                                 >
-                                    <div className={`p-4 rounded-full bg-gradient-to-br ${colorGradient} mb-4 group-hover:scale-110 transition-transform duration-300 shadow-md`}>
-                                        <IconComponent className="text-white w-8 h-8" />
+                                    <div className="w-10 h-10 rounded-lg bg-paper border border-hairline flex items-center justify-center text-ink group-hover:border-brand/40 group-hover:text-brand transition-colors shrink-0">
+                                        <IconComponent size={18} />
                                     </div>
-                                    <h3 className="text-white font-medium mb-1 group-hover:text-tronix-primary transition-colors capitalize">{cat.name}</h3>
-                                </motion.div>
+                                    <div className="min-w-0">
+                                        <h3 className="font-display font-medium text-sm sm:text-base text-ink group-hover:text-brand transition-colors capitalize truncate">
+                                            {cat.name}
+                                        </h3>
+                                    </div>
+                                </Link>
+                            );
+                        })}
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-l border-hairline">
+                        {['Development Boards', 'Sensors', 'Modules', 'Motors', 'Displays', 'Relays', 'Battery', 'Connectors'].map((name) => (
+                            <Link
+                                to={`/category/${name.toLowerCase().replace(/\s+/g, '-')}`}
+                                key={name}
+                                className="p-5 sm:p-6 bg-stage hover:bg-paper border-r border-b border-hairline flex items-center justify-between transition-colors"
+                            >
+                                <span className="font-display font-medium text-sm sm:text-base text-ink">{name}</span>
+                                <ArrowRight size={14} className="text-ink-muted" />
                             </Link>
-                        );
-                    })}
-                </div>
+                        ))}
+                    </div>
+                )}
             </div>
         </section>
     );

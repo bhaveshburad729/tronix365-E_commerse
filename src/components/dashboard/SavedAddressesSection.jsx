@@ -33,24 +33,22 @@ const SavedAddressesSection = ({
 }) => {
     return (
         <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-tronix-card border border-white/10 rounded-2xl p-4 sm:p-6 shadow-xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-tronix-primary/5 rounded-full blur-[80px] -mr-32 -mt-32 pointer-events-none" />
-                <div className="relative z-10">
-                    <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5 sm:gap-3">
-                        <div className="p-2 sm:p-2.5 rounded-xl bg-tronix-primary/20 border border-tronix-primary/30 text-tronix-primary">
-                            <MapPin size={20} />
-                        </div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-stage border border-hairline rounded-xl p-5 sm:p-6">
+                <div>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-ink flex items-center gap-2.5">
+                        <MapPin size={20} className="text-brand" />
                         Saved Addresses
                     </h2>
-                    <p className="text-gray-400 text-xs sm:text-sm mt-1">
-                        Manage your delivery destinations for 1-click checkout and faster custom tower orders.
+                    <p className="text-ink-muted text-xs sm:text-sm mt-1">
+                        Manage your delivery destinations for faster checkout and Tower Orders.
                     </p>
                 </div>
                 <button
+                    type="button"
                     onClick={handleOpenAddAddress}
-                    className="relative z-10 bg-tronix-primary hover:bg-violet-600 text-white px-5 py-3 sm:py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-tronix-primary/25 transition-all w-full sm:w-fit min-h-[44px]"
+                    className="bg-ink hover:bg-brand text-white px-4 py-2.5 rounded-lg font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors w-full sm:w-fit min-h-[40px] cursor-pointer"
                 >
-                    <Plus size={18} />
+                    <Plus size={16} />
                     <span>Add New Address</span>
                 </button>
             </div>
@@ -58,27 +56,26 @@ const SavedAddressesSection = ({
             {addressLoading ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                     {[1, 2].map(n => (
-                        <div key={n} className="bg-tronix-card/60 border border-white/5 rounded-2xl p-4 sm:p-6 animate-pulse space-y-4">
-                            <div className="h-5 bg-white/10 rounded w-1/3"></div>
-                            <div className="h-4 bg-white/5 rounded w-2/3"></div>
-                            <div className="h-16 bg-white/5 rounded w-full"></div>
+                        <div key={n} className="bg-stage border border-hairline rounded-xl p-5 animate-pulse space-y-4">
+                            <div className="h-5 bg-paper rounded w-1/3"></div>
+                            <div className="h-4 bg-paper rounded w-2/3"></div>
+                            <div className="h-16 bg-paper rounded w-full"></div>
                         </div>
                     ))}
                 </div>
             ) : addresses.length === 0 ? (
-                <div className="bg-tronix-card border border-dashed border-white/15 rounded-2xl p-8 sm:p-12 text-center flex flex-col items-center justify-center">
-                    <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/5 flex items-center justify-center text-gray-400 mb-4 border border-white/10">
-                        <MapPin size={28} className="text-tronix-primary" />
-                    </div>
-                    <h3 className="text-lg font-bold text-white mb-2">No Saved Addresses Yet</h3>
-                    <p className="text-gray-400 text-xs sm:text-sm max-w-md mb-6">
-                        Save your home, office, factory, or warehouse addresses to automatically prefill delivery info at checkout!
+                <div className="bg-stage border border-dashed border-hairline rounded-xl p-10 text-center flex flex-col items-center justify-center">
+                    <MapPin size={32} className="text-ink-muted mb-3" />
+                    <h3 className="font-display text-lg font-semibold text-ink mb-1.5">No Saved Addresses Yet</h3>
+                    <p className="text-ink-muted text-xs sm:text-sm max-w-md mb-5">
+                        Save your home, office, factory, or warehouse addresses to prefill delivery info at checkout.
                     </p>
                     <button
+                        type="button"
                         onClick={handleOpenAddAddress}
-                        className="bg-tronix-primary hover:bg-violet-600 text-white px-6 py-3 sm:py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-tronix-primary/25 transition-all w-full sm:w-auto min-h-[44px]"
+                        className="bg-brand hover:bg-brand-hover text-white px-5 py-2.5 rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors min-h-[40px] cursor-pointer"
                     >
-                        <Plus size={18} />
+                        <Plus size={16} />
                         <span>Add Your First Address</span>
                     </button>
                 </div>
@@ -87,77 +84,78 @@ const SavedAddressesSection = ({
                     {addresses.map((addr) => (
                         <div
                             key={addr.id}
-                            className={`relative rounded-2xl p-4 sm:p-6 border transition-all flex flex-col justify-between ${
-                                addr.is_default
-                                    ? 'bg-gradient-to-b from-tronix-primary/10 via-tronix-card to-tronix-card border-tronix-primary/50 shadow-xl shadow-tronix-primary/10 ring-1 ring-tronix-primary/30'
-                                    : 'bg-tronix-card border-white/10 hover:border-white/20'
+                            className={`relative rounded-xl p-5 border transition-colors flex flex-col justify-between bg-stage ${
+                                addr.is_default ? 'border-brand' : 'border-hairline hover:border-ink/30'
                             }`}
                         >
                             <div>
                                 <div className="flex items-center justify-between gap-3 mb-4">
                                     <div className="flex items-center gap-2">
-                                        <span className="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5">
+                                        <span className="px-2.5 py-1 rounded-md bg-paper border border-hairline text-xs font-medium text-ink flex items-center gap-1.5">
                                             {getAddressIcon(addr.label)}
                                             {addr.label || 'Home'}
                                         </span>
                                         {addr.is_default && (
-                                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center gap-1">
-                                                <Check size={12} /> Default
+                                            <span className="font-mono px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold flex items-center gap-1">
+                                                <Check size={11} /> Default
                                             </span>
                                         )}
                                     </div>
                                     <div className="flex items-center gap-1.5">
                                         <button
+                                            type="button"
                                             onClick={() => handleOpenEditAddress(addr)}
-                                            className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition-colors border border-white/5"
+                                            className="p-2 rounded-lg bg-paper hover:border-ink/40 text-ink-muted hover:text-ink transition-colors border border-hairline cursor-pointer"
                                             title="Edit Address"
                                         >
-                                            <Edit2 size={15} />
+                                            <Edit2 size={14} />
                                         </button>
                                         <button
+                                            type="button"
                                             onClick={() => handleDeleteAddress(addr.id)}
-                                            className="p-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors border border-red-500/20"
+                                            className="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition-colors border border-red-200 cursor-pointer"
                                             title="Delete Address"
                                         >
-                                            <Trash2 size={15} />
+                                            <Trash2 size={14} />
                                         </button>
                                     </div>
                                 </div>
 
-                                <h3 className="text-lg font-bold text-white">{addr.full_name}</h3>
-                                <p className="text-gray-400 text-sm mt-0.5">{addr.phone}</p>
+                                <h3 className="font-display text-base font-semibold text-ink">{addr.full_name}</h3>
+                                <p className="font-mono text-ink-muted text-xs mt-0.5">{addr.phone}</p>
 
-                                <p className="text-gray-300 text-sm mt-3 leading-relaxed">
+                                <p className="text-ink-muted text-sm mt-3 leading-relaxed">
                                     {addr.address_line}
-                                    {addr.landmark && <span className="block text-gray-400 text-xs mt-0.5">Landmark: {addr.landmark}</span>}
+                                    {addr.landmark && <span className="block text-ink-muted text-xs mt-0.5">Landmark: {addr.landmark}</span>}
                                 </p>
-                                <p className="text-gray-400 text-sm font-medium mt-1">
-                                    {addr.city}, {addr.state} - <span className="text-white font-mono">{addr.pincode}</span>
+                                <p className="text-ink text-sm font-medium mt-1">
+                                    {addr.city}, {addr.state} - <span className="font-mono">{addr.pincode}</span>
                                 </p>
 
                                 {addr.is_gst_invoice && addr.gstin && (
-                                    <div className="mt-3.5 p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2 text-xs">
-                                        <Building size={14} className="text-tronix-primary flex-shrink-0" />
+                                    <div className="mt-3.5 p-2.5 rounded-lg bg-paper border border-hairline flex items-center gap-2 text-xs">
+                                        <Building size={14} className="text-brand flex-shrink-0" />
                                         <div className="truncate">
-                                            <span className="text-gray-400">GSTIN: </span>
-                                            <span className="text-violet-300 font-mono font-bold">{addr.gstin}</span>
-                                            {addr.company_name && <span className="text-gray-400"> ({addr.company_name})</span>}
+                                            <span className="text-ink-muted">GSTIN: </span>
+                                            <span className="text-ink font-mono font-bold">{addr.gstin}</span>
+                                            {addr.company_name && <span className="text-ink-muted"> ({addr.company_name})</span>}
                                         </div>
                                     </div>
                                 )}
                             </div>
 
-                            <div className="mt-6 pt-4 border-t border-white/5 flex items-center justify-between">
+                            <div className="mt-5 pt-4 border-t border-hairline flex items-center justify-between">
                                 {!addr.is_default ? (
                                     <button
+                                        type="button"
                                         onClick={() => handleSetDefaultAddress(addr.id)}
-                                        className="text-xs font-semibold text-tronix-primary hover:text-white hover:bg-tronix-primary/20 px-3 py-1.5 rounded-lg border border-tronix-primary/30 transition-all"
+                                        className="text-xs font-medium text-brand hover:underline cursor-pointer"
                                     >
                                         Set as Default
                                     </button>
                                 ) : (
-                                    <span className="text-xs text-gray-400 flex items-center gap-1.5">
-                                        <ShieldCheck size={14} className="text-emerald-400" /> Primary Shipping Address
+                                    <span className="text-xs text-emerald-700 font-medium flex items-center gap-1.5">
+                                        <ShieldCheck size={14} /> Primary Shipping Address
                                     </span>
                                 )}
                             </div>

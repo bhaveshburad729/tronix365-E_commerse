@@ -361,7 +361,7 @@ const ProductDetails = () => {
     const canonicalProductUrl = `https://www.tronix365.in/e-commerse/product/${canonicalProductSlug}`;
 
     return (
-        <div className="min-h-screen pt-20 sm:pt-24 pb-28 lg:pb-12 px-3 sm:px-6 lg:px-8">
+        <div className="min-h-screen pt-20 sm:pt-24 pb-28 lg:pb-16 px-4 sm:px-6 lg:px-8 bg-paper text-ink">
             <SEO
                 title={`${product.title} | Buy Online at Best Price India`}
                 description={product.description || `Buy ${product.title} online at Tronix365. Genuine ${product.category} component with fast delivery across India. Best price for ${product.title}.`}
@@ -403,56 +403,56 @@ const ProductDetails = () => {
                         animate={{ opacity: 1, x: 0 }}
                     >
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                            <div className="text-tronix-primary font-medium tracking-wide uppercase text-sm">
+                            <div className="font-mono text-brand font-semibold tracking-wider uppercase text-xs">
                                 {product.category}
                             </div>
                             {(product.sku || product.skv) && (
                                 <button
                                     type="button"
                                     onClick={handleCopySku}
-                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono text-gray-300 hover:text-white transition-colors cursor-pointer group/sku shadow-sm"
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-stage hover:border-ink/40 border border-hairline text-xs font-mono text-ink-muted hover:text-ink transition-colors cursor-pointer group/sku"
                                     title="Click to copy SKU / Part Number"
                                 >
-                                    <Tag size={13} className="text-violet-400" />
-                                    <span className="text-gray-400 font-sans text-[11px] font-medium">SKU:</span>
-                                    <span className="text-violet-200 font-bold">{product.sku || product.skv}</span>
+                                    <Tag size={12} className="text-brand" />
+                                    <span className="font-sans text-[11px]">SKU:</span>
+                                    <span className="text-ink font-bold">{product.sku || product.skv}</span>
                                     {copiedSku ? (
-                                        <Check size={12} className="text-emerald-400 ml-0.5" />
+                                        <Check size={12} className="text-emerald-600 ml-0.5" />
                                     ) : (
                                         <Copy size={12} className="opacity-50 group-hover/sku:opacity-100 transition-opacity ml-0.5" />
                                     )}
                                 </button>
                             )}
                         </div>
-                        <h1 className="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-white mb-4 break-words">
+                        <h1 className="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-ink tracking-[-0.02em] mb-4 break-words">
                             {product.title}
                         </h1>
 
-                        <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-6">
-                            <div className="flex text-yellow-500">
+                        <div className="flex flex-wrap items-center gap-3 mb-6">
+                            <div className="flex text-amber-500">
                                 {[1, 2, 3, 4, 5].map((star) => (
                                     <Star
                                         key={star}
-                                        size={16}
+                                        size={15}
                                         fill={star <= Math.round(reviewStats.average) ? "currentColor" : "none"}
-                                        className={star <= Math.round(reviewStats.average) ? "text-yellow-500" : "text-gray-600"}
+                                        className={star <= Math.round(reviewStats.average) ? "text-amber-500" : "text-slate-300"}
                                     />
                                 ))}
                             </div>
-                            <span className="text-gray-400 text-sm font-medium">
+                            <span className="text-ink-muted text-sm font-medium">
                                 ({reviewStats.count} {reviewStats.count === 1 ? 'Review' : 'Reviews'})
                             </span>
                             {product.tower_order_only ? (
-                                <span className="text-amber-400 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 px-3 py-1 bg-amber-500/10 border border-amber-500/20 rounded-full">
-                                    <Factory size={13} /> Factory On-Demand Only
+                                <span className="font-mono text-amber-800 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 border border-amber-200 rounded-md">
+                                    <Factory size={12} /> Factory On-Demand Only
                                 </span>
                             ) : product.stock > 0 ? (
-                                <span className="text-green-400 text-sm flex items-center gap-1">
-                                    <Check size={16} /> In Stock ({product.stock})
+                                <span className="font-mono text-emerald-700 text-xs font-semibold flex items-center gap-1 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">
+                                    <Check size={13} /> In Stock ({product.stock})
                                 </span>
                             ) : (
-                                <span className="text-red-400 text-sm flex items-center gap-1">
-                                    <XIcon size={16} /> Out of Stock
+                                <span className="font-mono text-red-700 text-xs font-semibold flex items-center gap-1 bg-red-50 border border-red-200 px-2.5 py-1 rounded-md">
+                                    <XIcon size={13} /> Out of Stock
                                 </span>
                             )}
                         </div>
@@ -465,51 +465,52 @@ const ProductDetails = () => {
                         />
 
                         <div className="flex items-baseline flex-wrap gap-3 mb-6">
-                            <span className="text-4xl font-bold text-white">
+                            <span className="font-mono text-3xl sm:text-4xl font-bold text-ink tabular-nums">
                                 ₹{formatPrice(product.price)}
                             </span>
                             {product.mrp && Number(product.mrp) > Number(product.price) && (
                                 <>
-                                    <span className="text-xl text-gray-400 line-through">
+                                    <span className="font-mono text-lg text-ink-muted line-through tabular-nums">
                                         ₹{formatPrice(product.mrp)}
                                     </span>
-                                    <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                                         {Math.round(((Number(product.mrp) - Number(product.price)) / Number(product.mrp)) * 100)}% OFF
                                     </span>
                                 </>
                             )}
                         </div>
 
-                        <p className="text-gray-300 leading-relaxed mb-6 border-b border-white/10 pb-6">
+                        <p className="text-ink-muted text-sm sm:text-base leading-relaxed mb-6 border-b border-hairline pb-6">
                             {product.description}
                         </p>
 
                         {/* TOWER ORDER SOURCING ONLY MODE */}
                         {product.tower_order_only ? (
                             <div className="space-y-4 mb-8">
-                                <div className="p-4 rounded-xl bg-gradient-to-r from-violet-950/40 to-purple-900/20 border border-violet-500/30 space-y-2">
-                                    <div className="flex items-center gap-2 text-violet-300 font-bold text-xs uppercase tracking-wide">
-                                        <Clock size={16} /> On-Demand Manufacturing Procurement
+                                <div className="p-4 rounded-xl bg-obsidian text-white border border-hairline-dark space-y-2">
+                                    <div className="flex items-center gap-2 text-amber-400 font-mono font-bold text-xs uppercase tracking-wide">
+                                        <Clock size={15} /> On-Demand Manufacturing Procurement
                                     </div>
-                                    <p className="text-xs text-gray-300 leading-relaxed">
+                                    <p className="text-xs text-slate-300 leading-relaxed">
                                         This component is arranged directly through our manufacturing network upon order placement. Not sold via standard warehouse stock.
                                     </p>
-                                    <div className="text-xs text-gray-300 flex flex-wrap items-center gap-4 pt-1 font-mono">
-                                        <span>🏭 Factory Time: <strong className="text-white">{product.factory_lead_days || 7} Days</strong></span>
-                                        <span>🚚 Shipping: <strong className="text-white">{product.shipping_lead_days || 3} Days</strong></span>
+                                    <div className="text-xs text-slate-300 flex flex-wrap items-center gap-4 pt-1 font-mono">
+                                        <span>Factory Time: <strong className="text-white">{product.factory_lead_days || 7} Days</strong></span>
+                                        <span>Shipping: <strong className="text-white">{product.shipping_lead_days || 3} Days</strong></span>
                                     </div>
                                 </div>
 
                                 <button
+                                    type="button"
                                     onClick={() => {
                                         setRequestedTowerQty(Math.max(1, parseInt(quantity, 10) || 1));
                                         setIsTowerModalOpen(true);
                                     }}
-                                    className="w-full font-extrabold py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 via-violet-600 to-indigo-600 hover:from-amber-400 hover:to-indigo-500 text-white flex items-center justify-center gap-3 shadow-2xl shadow-violet-600/40 text-base transition-all duration-300 hover:scale-[1.01] active:scale-98 border border-white/10"
+                                    className="w-full min-h-[48px] font-semibold py-3.5 px-6 rounded-lg bg-obsidian hover:bg-brand text-white flex items-center justify-center gap-2.5 text-sm sm:text-base transition-colors border border-hairline-dark cursor-pointer"
                                 >
-                                    <Factory size={22} className="text-amber-300" />
+                                    <Factory size={19} className="text-amber-400" />
                                     <span>Place Tower Order • Request Factory Quotation</span>
-                                    <ArrowRight size={18} />
+                                    <ArrowRight size={17} />
                                 </button>
                             </div>
                         ) : (
@@ -537,9 +538,9 @@ const ProductDetails = () => {
                                     {/* Controls & Utilities Row */}
                                     <div className="flex items-center justify-between gap-3">
                                         {/* Quantity Stepper */}
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 select-none">Qty:</span>
-                                            <div className="flex items-center bg-white/[0.04] sm:bg-white/5 border border-white/10 rounded-xl p-0.5 sm:p-1">
+                                        <div className="flex items-center gap-2.5">
+                                            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted select-none">Qty</span>
+                                            <div className="flex items-center bg-stage border border-hairline rounded-lg p-0.5">
                                                 <button
                                                     type="button"
                                                     onClick={() => {
@@ -549,10 +550,10 @@ const ProductDetails = () => {
                                                         }
                                                     }}
                                                     disabled={product.stock === 0 || (parseInt(quantity, 10) || 1) <= 1}
-                                                    className={`w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] sm:min-w-[40px] rounded-lg bg-white/5 flex items-center justify-center font-bold text-base transition-all active:scale-90 ${
+                                                    className={`w-9 h-9 min-w-[36px] rounded-md flex items-center justify-center font-bold text-base transition-colors ${
                                                         product.stock === 0 || (parseInt(quantity, 10) || 1) <= 1
-                                                            ? 'text-gray-600 cursor-not-allowed opacity-50'
-                                                            : 'text-gray-300 hover:text-white hover:bg-white/10 active:bg-white/20'
+                                                            ? 'text-slate-300 cursor-not-allowed'
+                                                            : 'text-ink hover:bg-paper cursor-pointer'
                                                     }`}
                                                     aria-label="Decrease quantity"
                                                 >
@@ -604,7 +605,7 @@ const ProductDetails = () => {
                                                             e.currentTarget.blur();
                                                         }
                                                     }}
-                                                    className="w-14 sm:w-16 py-1 sm:py-1.5 text-center text-white font-bold text-base bg-transparent border-x border-white/10 focus:outline-none focus:bg-white/5"
+                                                    className="w-12 py-1 text-center text-ink font-mono font-bold text-sm bg-transparent border-x border-hairline focus:outline-none tabular-nums"
                                                     aria-label="Quantity"
                                                 />
                                                 <button
@@ -619,10 +620,10 @@ const ProductDetails = () => {
                                                         }
                                                     }}
                                                     disabled={product.stock === 0 || (product.stock > 0 && (parseInt(quantity, 10) || 1) >= product.stock)}
-                                                    className={`w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] sm:min-w-[40px] rounded-lg bg-white/5 flex items-center justify-center font-bold text-base transition-all active:scale-90 ${
+                                                    className={`w-9 h-9 min-w-[36px] rounded-md flex items-center justify-center font-bold text-base transition-colors ${
                                                         product.stock === 0 || (product.stock > 0 && (parseInt(quantity, 10) || 1) >= product.stock)
-                                                            ? 'text-gray-600 cursor-not-allowed opacity-50'
-                                                            : 'text-gray-300 hover:text-white hover:bg-white/10 active:bg-white/20'
+                                                            ? 'text-slate-300 cursor-not-allowed'
+                                                            : 'text-ink hover:bg-paper cursor-pointer'
                                                     }`}
                                                     aria-label="Increase quantity"
                                                 >
@@ -643,44 +644,46 @@ const ProductDetails = () => {
                                                         toast.success('Added to Wishlist');
                                                     }
                                                 }}
-                                                className={`w-11 h-11 sm:w-12 sm:h-12 min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-all active:scale-95 ${
+                                                className={`w-10 h-10 min-w-[40px] min-h-[40px] rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
                                                     isInWishlist(product.id)
-                                                        ? 'bg-red-500/10 border-red-500 text-red-500 shadow-sm shadow-red-500/20'
-                                                        : 'border-white/10 bg-white/5 hover:bg-white/10 text-white'
+                                                        ? 'bg-red-50 border-red-200 text-red-600'
+                                                        : 'border-hairline bg-stage hover:border-ink/40 text-ink'
                                                 }`}
                                                 title={isInWishlist(product.id) ? 'Remove from Wishlist' : 'Add to Wishlist'}
                                                 aria-label={isInWishlist(product.id) ? 'Remove from Wishlist' : 'Add to Wishlist'}
                                             >
-                                                <Heart size={20} className="sm:w-[22px] sm:h-[22px]" fill={isInWishlist(product.id) ? "currentColor" : "none"} />
+                                                <Heart size={18} fill={isInWishlist(product.id) ? "currentColor" : "none"} />
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => setIsShareOpen(true)}
-                                                className="w-11 h-11 sm:w-12 sm:h-12 min-w-[44px] min-h-[44px] rounded-xl border border-white/10 bg-white/5 hover:bg-violet-600/30 hover:border-violet-500/50 text-white flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+                                                className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-lg border border-hairline bg-stage hover:border-ink/40 text-ink flex items-center justify-center transition-colors cursor-pointer"
                                                 title="Share Product"
                                                 aria-label="Share Product"
                                             >
-                                                <Share2 size={20} className="sm:w-[22px] sm:h-[22px]" />
+                                                <Share2 size={18} />
                                             </button>
                                         </div>
                                     </div>
 
-                                    {/* Primary CTA Action Buttons (Dual Column on Desktop/Tablet, Clean Responsive Stack/Grid on Mobile) */}
+                                    {/* Primary CTA Action Buttons */}
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                                         <button
+                                            type="button"
                                             onClick={handleAddToCart}
                                             disabled={product.stock === 0}
-                                            className={`w-full min-h-[48px] sm:min-h-[50px] font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] ${
+                                            className={`w-full min-h-[48px] font-semibold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm ${
                                                 product.stock > 0
-                                                    ? 'bg-tronix-primary text-white hover:bg-violet-600 shadow-violet-500/20 active:bg-violet-700'
-                                                    : 'bg-gray-800 text-gray-500 cursor-not-allowed border border-white/5'
+                                                    ? 'bg-ink text-white hover:bg-slate-800 cursor-pointer'
+                                                    : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                                             }`}
                                         >
-                                            <ShoppingCart size={19} />
+                                            <ShoppingCart size={17} />
                                             <span>{product.stock > 0 ? 'Add to Cart' : 'Out of Stock'}</span>
                                         </button>
 
                                         <button
+                                            type="button"
                                             onClick={async () => {
                                                 if (product.stock === 0) {
                                                     toast.error('This product is currently out of stock');
@@ -696,36 +699,36 @@ const ProductDetails = () => {
                                                 }
                                             }}
                                             disabled={product.stock === 0}
-                                            className={`w-full min-h-[48px] sm:min-h-[50px] font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] ${
+                                            className={`w-full min-h-[48px] font-semibold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm ${
                                                 product.stock > 0
-                                                    ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-900/30 active:bg-emerald-700'
-                                                    : 'bg-gray-800 text-gray-500 cursor-not-allowed border border-white/5'
+                                                    ? 'bg-brand hover:bg-brand-hover text-white cursor-pointer'
+                                                    : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                                             }`}
                                         >
-                                            <Zap size={19} className="fill-current" />
-                                            <span>{product.stock > 0 ? 'Buy Now • Checkout' : 'Out of Stock'}</span>
+                                            <Zap size={17} />
+                                            <span>{product.stock > 0 ? 'Buy Now' : 'Out of Stock'}</span>
                                         </button>
                                     </div>
                                 </div>
 
-                                {/* High-Converting Human-Designed Tower Order / B2B Sourcing Banner Card */}
-                                <div className="relative group overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-purple-900/20 to-violet-900/30 p-4 transition-all duration-300 hover:border-amber-400/60 hover:shadow-xl hover:shadow-amber-500/10">
+                                {/* B2B Tower Order Card */}
+                                <div className="rounded-xl border border-hairline-dark bg-obsidian text-white p-4">
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                         <div className="flex items-start gap-3">
-                                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-black shadow-md shadow-amber-500/30 shrink-0 mt-0.5">
-                                                <Factory size={20} className="transition-transform group-hover:rotate-6" />
+                                            <div className="w-10 h-10 rounded-lg bg-obsidian-elevated border border-hairline-dark flex items-center justify-center text-amber-400 shrink-0 mt-0.5">
+                                                <Factory size={18} />
                                             </div>
                                             <div>
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-white font-bold text-sm tracking-wide">
+                                                <div className="flex items-center gap-2 flex-wrap">
+                                                    <span className="font-display text-white font-semibold text-sm">
                                                         Need Wholesale or Factory Pricing?
                                                     </span>
-                                                    <span className="px-2 py-0.5 rounded-full bg-amber-400 text-black text-[10px] font-black uppercase tracking-wider animate-pulse">
+                                                    <span className="font-mono px-2 py-0.5 rounded bg-obsidian-elevated border border-hairline-dark text-amber-400 text-[10px] font-bold uppercase tracking-wider">
                                                         B2B Tower Order
                                                     </span>
                                                 </div>
-                                                <p className="text-xs text-gray-300 mt-0.5">
-                                                    Name your target price, request bulk quantities, or split stock with direct factory indent.
+                                                <p className="text-xs text-slate-400 mt-1">
+                                                    Request bulk quantities, target pricing, or split stock with direct factory indent.
                                                 </p>
                                             </div>
                                         </div>
@@ -736,10 +739,10 @@ const ProductDetails = () => {
                                                 setRequestedTowerQty((parseInt(quantity, 10) || 1) > (product.stock || 0) ? (parseInt(quantity, 10) || 1) : Math.max(10, (product.stock || 0) * 2));
                                                 setIsTowerModalOpen(true);
                                             }}
-                                            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-gray-950 font-black text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 active:scale-95 shrink-0"
+                                            className="px-4 py-2.5 min-h-[40px] rounded-lg bg-amber-400 hover:bg-amber-300 text-obsidian font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
                                         >
                                             <span>Place Tower Order</span>
-                                            <ArrowRight size={14} className="stroke-[3]" />
+                                            <ArrowRight size={14} />
                                         </button>
                                     </div>
                                 </div>
@@ -749,54 +752,55 @@ const ProductDetails = () => {
                         {/* Pincode Delivery Estimator */}
                         <EstimatedDelivery />
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div className="flex items-center gap-3 p-4 border border-white/5 rounded-xl bg-white/5">
-                                <Truck className="text-tronix-accent" size={24} />
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="flex items-center gap-3 p-4 border border-hairline rounded-xl bg-stage">
+                                <Truck className="text-ink shrink-0" size={20} />
                                 <div>
-                                    <div className="text-white font-medium text-sm">Fast Delivery</div>
-                                    <div className="text-gray-400 text-xs">Next Day Delivery in Pune</div>
+                                    <div className="text-ink font-medium text-sm">Fast Delivery</div>
+                                    <div className="text-ink-muted text-xs">Next Day Delivery in Pune</div>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-3 p-4 border border-white/5 rounded-xl bg-white/5">
-                                <ShieldCheck className="text-tronix-accent" size={24} />
+                            <div className="flex items-center gap-3 p-4 border border-hairline rounded-xl bg-stage">
+                                <ShieldCheck className="text-ink shrink-0" size={20} />
                                 <div>
-                                    <div className="text-white font-medium text-sm">100% Genuine</div>
-                                    <div className="text-gray-400 text-xs">Quality Tested Component</div>
+                                    <div className="text-ink font-medium text-sm">100% Genuine</div>
+                                    <div className="text-ink-muted text-xs">Quality Tested Component</div>
                                 </div>
                             </div>
                         </div>
 
                         {/* Bundles Section */}
                         {bundles.length > 0 && (
-                            <div className="mt-8 pt-8 border-t border-white/10">
-                                <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                                    <ShoppingCart className="text-tronix-accent" size={20} />
-                                    Buy Together & Save
+                            <div className="mt-8 pt-8 border-t border-hairline">
+                                <h3 className="font-display text-lg font-semibold text-ink mb-4 flex items-center gap-2">
+                                    <ShoppingCart className="text-brand" size={18} />
+                                    Buy Together &amp; Save
                                 </h3>
-                                <div className="space-y-4">
+                                <div className="space-y-3">
                                     {bundles.map(bundle => (
-                                        <div key={bundle.id} className="bg-tronix-primary/5 border border-tronix-primary/20 rounded-xl p-4 hover:border-tronix-primary/50 transition-all group">
+                                        <div key={bundle.id} className="bg-stage border border-hairline rounded-xl p-4 hover:border-ink/30 transition-colors">
                                             <div className="flex justify-between items-start mb-3">
                                                 <div>
-                                                    <h4 className="text-white font-bold">{bundle.name}</h4>
-                                                    <p className="text-xs text-gray-400">{bundle.description}</p>
+                                                    <h4 className="font-display text-ink font-semibold text-sm">{bundle.name}</h4>
+                                                    <p className="text-xs text-ink-muted mt-0.5">{bundle.description}</p>
                                                 </div>
-                                                <div className="text-right">
-                                                    <span className="text-xs text-gray-500 line-through block">₹{formatPrice(bundle.original_price)}</span>
-                                                    <span className="text-lg font-bold text-tronix-accent">₹{formatPrice(bundle.bundle_price)}</span>
+                                                <div className="text-right font-mono">
+                                                    <span className="text-xs text-ink-muted line-through block">₹{formatPrice(bundle.original_price)}</span>
+                                                    <span className="text-base font-bold text-ink">₹{formatPrice(bundle.bundle_price)}</span>
                                                 </div>
                                             </div>
                                             <div className="flex items-center justify-between gap-4">
-                                                <div className="flex -space-x-3 overflow-hidden">
+                                                <div className="flex -space-x-2 overflow-hidden">
                                                     {bundle.products.map(bp => (
-                                                        <div key={bp.id || bp.product_id} className="inline-block h-8 w-8 rounded-full ring-2 ring-tronix-card bg-white p-1" title={bp.product?.title}>
-                                                            <img src={getImageUrl(bp.product?.image)} alt={bp.product?.title || 'Bundle item'} width={32} height={32} loading="lazy" decoding="async" className="h-full w-full object-contain" />
+                                                        <div key={bp.id || bp.product_id} className="inline-block h-8 w-8 rounded-lg border border-hairline bg-paper p-1" title={bp.product?.title}>
+                                                            <img src={getImageUrl(bp.product?.image)} alt={bp.product?.title || 'Bundle item'} width={32} height={32} loading="lazy" decoding="async" className="h-full w-full object-contain mix-blend-multiply" />
                                                         </div>
                                                     ))}
                                                 </div>
-                                                <button 
+                                                <button
+                                                    type="button"
                                                     onClick={() => addBundle(bundle.id)}
-                                                    className="bg-tronix-primary text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-violet-600 transition-colors"
+                                                    className="bg-ink hover:bg-brand text-white text-xs font-medium px-4 py-2 rounded-lg transition-colors cursor-pointer"
                                                 >
                                                     Add Deal
                                                 </button>
@@ -810,8 +814,8 @@ const ProductDetails = () => {
                 </div>
 
                 {/* 6 Interactive Product Dossier Tabs */}
-                <div className="mt-16 sm:mt-20">
-                    <div className="flex items-center gap-4 sm:gap-8 border-b border-white/10 mb-8 overflow-x-auto custom-scrollbar pb-1">
+                <div className="mt-14 sm:mt-16">
+                    <div className="flex items-center gap-6 sm:gap-8 border-b border-hairline mb-6 overflow-x-auto scrollbar-none pb-0.5">
                         {[
                             { id: 'description', label: 'Description', icon: FileText },
                             { id: 'specs', label: 'Specification', icon: Tag },
@@ -824,16 +828,17 @@ const ProductDetails = () => {
                             const isActive = activeTab === tab.id;
                             return (
                                 <button
+                                    type="button"
                                     key={tab.id}
                                     onClick={() => setActiveTab(tab.id)}
-                                    className={`pb-4 text-sm sm:text-base font-bold transition-all relative flex items-center gap-2 shrink-0 ${
-                                        isActive ? 'text-violet-400 font-extrabold' : 'text-gray-400 hover:text-white'
+                                    className={`pb-3.5 text-sm font-semibold transition-colors relative flex items-center gap-2 shrink-0 cursor-pointer ${
+                                        isActive ? 'text-brand' : 'text-ink-muted hover:text-ink'
                                     }`}
                                 >
-                                    <IconComponent size={16} />
+                                    <IconComponent size={15} />
                                     <span>{tab.label}</span>
                                     {isActive && (
-                                        <motion.div layoutId="tabUnderline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-violet-500 shadow-lg shadow-violet-500/50" />
+                                        <motion.div layoutId="tabUnderline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand" />
                                     )}
                                 </button>
                             );
@@ -841,7 +846,7 @@ const ProductDetails = () => {
                     </div>
 
                     {/* Tab Panels */}
-                    <div className="bg-tronix-card/40 rounded-2xl sm:rounded-3xl p-4 sm:p-8 border border-white/10 shadow-2xl overflow-hidden">
+                    <div className="bg-stage rounded-xl p-5 sm:p-8 border border-hairline overflow-hidden">
                         {/* TAB 1: Description Panel */}
                         {activeTab === 'description' && (() => {
                             // Clean and normalize features
@@ -861,11 +866,11 @@ const ProductDetails = () => {
                             const finalPackageIncludes = filteredIncludes.length > 0 ? filteredIncludes : [`1x ${product.title}`];
 
                             return (
-                                <div className="space-y-8 text-gray-300 leading-relaxed text-sm">
+                                <div className="space-y-8 text-ink-muted leading-relaxed text-sm">
                                     {/* Main Description Intro Paragraph */}
                                     {product.description && (
                                         <div>
-                                            <p className="text-gray-200 text-sm sm:text-base leading-relaxed">
+                                            <p className="text-ink text-sm sm:text-base leading-relaxed">
                                                 {product.description}
                                             </p>
                                         </div>
@@ -873,16 +878,16 @@ const ProductDetails = () => {
 
                                     {/* 1. KEY FEATURES FIRST */}
                                     {cleanFeatures.length > 0 && (
-                                        <div className="space-y-3 pt-4 border-t border-white/10">
-                                            <h4 className="text-white font-extrabold text-base flex items-center gap-2">
-                                                <Check className="text-emerald-400" size={18} /> Key Features:
+                                        <div className="space-y-3 pt-4 border-t border-hairline">
+                                            <h4 className="font-display text-ink font-semibold text-base flex items-center gap-2">
+                                                <Check className="text-emerald-600" size={17} /> Key Features
                                             </h4>
-                                            <ol className="list-decimal list-inside space-y-2 pl-2 text-gray-300">
+                                            <ol className="list-decimal list-inside space-y-2 pl-1 text-ink-muted">
                                                 {cleanFeatures.map((feat, idx) => (
                                                     <li key={idx} className="leading-snug">
                                                         {feat.key ? (
                                                             <span>
-                                                                <strong className="text-white font-semibold">{feat.key}:</strong>{' '}
+                                                                <strong className="text-ink font-semibold">{feat.key}:</strong>{' '}
                                                                 <span>{feat.value}</span>
                                                             </span>
                                                         ) : (
@@ -894,14 +899,14 @@ const ProductDetails = () => {
                                         </div>
                                     )}
                                     {/* 2. PACKAGE INCLUDES (NO SAFETY MANUAL) */}
-                                    <div className="space-y-3 pt-4 border-t border-white/10">
-                                        <h4 className="text-white font-extrabold text-base flex items-center gap-2">
-                                            <Truck className="text-amber-400" size={18} /> Package Includes:
+                                    <div className="space-y-3 pt-4 border-t border-hairline">
+                                        <h4 className="font-display text-ink font-semibold text-base flex items-center gap-2">
+                                            <Truck className="text-ink" size={17} /> Package Includes
                                         </h4>
-                                        <div className="space-y-1.5 pl-2 text-gray-300 font-medium">
+                                        <div className="space-y-1.5 pl-1 text-ink font-medium">
                                             {finalPackageIncludes.map((item, idx) => (
                                                 <div key={idx} className="flex items-center gap-2">
-                                                    <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                                                    <div className="w-1.5 h-1.5 rounded-full bg-brand" />
                                                     <span>{item}</span>
                                                 </div>
                                             ))}
@@ -916,25 +921,25 @@ const ProductDetails = () => {
                             const specsList = parseProductSpecs(product.specs, product);
 
                             return (
-                                <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02]">
-                                    <div className="overflow-x-auto custom-scrollbar">
+                                <div className="overflow-hidden rounded-lg border border-hairline bg-stage">
+                                    <div className="overflow-x-auto">
                                         <table className="w-full text-left text-sm border-collapse">
                                             <thead>
-                                                <tr className="border-b border-white/10 bg-white/5 text-gray-300 text-xs uppercase tracking-wider">
-                                                    <th scope="col" className="px-5 sm:px-6 py-3.5 font-bold w-1/3 sm:w-1/4">Specification</th>
-                                                    <th scope="col" className="px-5 sm:px-6 py-3.5 font-bold">Details</th>
+                                                <tr className="border-b border-hairline bg-paper text-ink-muted font-mono text-xs uppercase tracking-wider">
+                                                    <th scope="col" className="px-5 py-3 font-bold w-1/3 sm:w-1/4">Specification</th>
+                                                    <th scope="col" className="px-5 py-3 font-bold">Details</th>
                                                 </tr>
                                             </thead>
-                                            <tbody className="divide-y divide-white/5">
+                                            <tbody className="divide-y divide-hairline">
                                                 {specsList.map(([key, value], idx) => (
                                                     <tr 
                                                         key={idx} 
-                                                        className={`transition-colors hover:bg-white/[0.04] ${idx % 2 === 0 ? 'bg-transparent' : 'bg-white/[0.015]'}`}
+                                                        className={idx % 2 === 0 ? 'bg-stage' : 'bg-paper/60'}
                                                     >
-                                                        <td className="px-5 sm:px-6 py-3.5 text-gray-400 font-medium text-xs sm:text-sm border-r border-white/5 whitespace-nowrap sm:whitespace-normal">
+                                                        <td className="px-5 py-3 text-ink-muted font-medium text-xs sm:text-sm border-r border-hairline whitespace-nowrap sm:whitespace-normal">
                                                             {key}
                                                         </td>
-                                                        <td className="px-5 sm:px-6 py-3.5 text-white font-semibold text-xs sm:text-sm">
+                                                        <td className="px-5 py-3 font-mono text-ink font-semibold text-xs sm:text-sm">
                                                             {String(value)}
                                                         </td>
                                                     </tr>
@@ -967,35 +972,35 @@ const ProductDetails = () => {
                                                 href={typeof att === 'object' ? att.url : att}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-violet-500/50 flex items-center justify-between transition-all group"
+                                                className="p-4 rounded-xl bg-paper border border-hairline hover:border-ink/40 flex items-center justify-between transition-colors group"
                                             >
                                                 <div className="flex items-center gap-3">
-                                                    <div className="w-10 h-10 rounded-xl bg-violet-500/20 text-violet-300 flex items-center justify-center font-bold">
+                                                    <div className="w-10 h-10 rounded-lg bg-stage border border-hairline text-brand flex items-center justify-center font-bold">
                                                         <Download size={18} />
                                                     </div>
                                                     <div>
-                                                        <h5 className="text-xs font-bold text-white group-hover:text-violet-300 transition-colors">
+                                                        <h5 className="text-xs font-semibold text-ink group-hover:text-brand transition-colors">
                                                             {typeof att === 'object' ? (att.name || att.title || 'PDF Attachment') : 'Download Datasheet PDF'}
                                                         </h5>
-                                                        <span className="text-[10px] text-gray-400">PDF Technical Document</span>
+                                                        <span className="text-[11px] text-ink-muted">PDF Technical Document</span>
                                                     </div>
                                                 </div>
-                                                <Download size={16} className="text-gray-400 group-hover:text-white transition-colors" />
+                                                <Download size={16} className="text-ink-muted group-hover:text-ink transition-colors" />
                                             </a>
                                         ))}
                                     </div>
                                 ) : (
-                                    <div className="p-6 rounded-2xl bg-white/5 border border-white/10 text-center space-y-3">
-                                        <Download className="mx-auto text-violet-400" size={32} />
-                                        <h4 className="text-sm font-bold text-white">Datasheet & Technical Documentation</h4>
-                                        <p className="text-xs text-gray-400 max-w-md mx-auto">
+                                    <div className="p-6 rounded-xl bg-paper border border-hairline text-center space-y-3">
+                                        <Download className="mx-auto text-brand" size={28} />
+                                        <h4 className="font-display text-sm font-semibold text-ink">Datasheet &amp; Technical Documentation</h4>
+                                        <p className="text-xs text-ink-muted max-w-md mx-auto">
                                             Official PDF schematics, pinout diagrams, and software library code samples are available for instant download.
                                         </p>
                                         <a
                                             href={`https://docs.tronix365.in/datasheet-${product.id}.pdf`}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs rounded-xl transition-all shadow-lg shadow-violet-500/20"
+                                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-ink hover:bg-brand text-white font-medium text-xs rounded-lg transition-colors"
                                         >
                                             <Download size={14} /> Download Technical Datasheet (PDF)
                                         </a>
@@ -1006,16 +1011,16 @@ const ProductDetails = () => {
 
                         {/* TAB 7: Country Of Origin Panel */}
                         {activeTab === 'origin' && (
-                            <div className="flex items-center gap-4 p-5 rounded-2xl bg-white/5 border border-white/10">
-                                <div className="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
-                                    <Globe size={24} />
+                            <div className="flex items-center gap-4 p-5 rounded-xl bg-paper border border-hairline">
+                                <div className="w-11 h-11 rounded-lg bg-stage border border-hairline flex items-center justify-center text-ink shrink-0">
+                                    <Globe size={20} />
                                 </div>
                                 <div>
-                                    <span className="text-[10px] uppercase font-bold tracking-wider text-gray-400 block">Country Of Origin</span>
-                                    <h4 className="text-base font-extrabold text-white">
+                                    <span className="font-mono text-[10px] uppercase font-bold tracking-wider text-ink-muted block">Country Of Origin</span>
+                                    <h4 className="font-display text-base font-semibold text-ink">
                                         {product.country_of_origin || "India (Designed & Assembled)"}
                                     </h4>
-                                    <p className="text-xs text-gray-400 mt-0.5">
+                                    <p className="text-xs text-ink-muted mt-0.5">
                                         Complies with ISO 9001 quality standards and Indian RoHS electronics safety guidelines.
                                     </p>
                                 </div>
@@ -1029,56 +1034,59 @@ const ProductDetails = () => {
             </div>
 
             {/* Mobile Sticky Action Bar */}
-            <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0b0f19]/95 backdrop-blur-xl border-t border-white/10 px-4 py-3 shadow-2xl safe-area-bottom">
+            <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-stage border-t border-hairline px-4 py-3 safe-area-bottom">
                 <div className="max-w-md mx-auto flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                        <span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider">Price</span>
-                        <div className="text-xl font-black text-white leading-tight flex items-baseline gap-2">
+                        <span className="font-mono text-[10px] uppercase font-bold text-ink-muted block tracking-wider">Price</span>
+                        <div className="font-mono text-lg font-bold text-ink leading-tight flex items-baseline gap-2 tabular-nums">
                             <span>₹{formatPrice(product.price)}</span>
                             {product.mrp && Number(product.mrp) > Number(product.price) && (
-                                <span className="text-xs text-gray-400 line-through font-normal">
+                                <span className="text-xs text-ink-muted line-through font-normal">
                                     ₹{formatPrice(product.mrp)}
                                 </span>
                             )}
                         </div>
                         {product.stock > 0 && !product.tower_order_only ? (
-                            <span className="text-[10px] text-emerald-400 font-medium">In Stock</span>
+                            <span className="font-mono text-[10px] text-emerald-700 font-medium">In Stock</span>
                         ) : product.tower_order_only ? (
-                            <span className="text-[10px] text-amber-400 font-medium">Tower Order</span>
+                            <span className="font-mono text-[10px] text-amber-700 font-medium">Tower Order</span>
                         ) : (
-                            <span className="text-[10px] text-red-400 font-medium">Out of Stock</span>
+                            <span className="font-mono text-[10px] text-red-600 font-medium">Out of Stock</span>
                         )}
                     </div>
 
                     <div className="flex items-center gap-2 flex-1 justify-end">
                         {product.tower_order_only ? (
                             <button
+                                type="button"
                                 onClick={() => {
                                     setRequestedTowerQty(Math.max(1, parseInt(quantity, 10) || 1));
                                     setIsTowerModalOpen(true);
                                 }}
-                                className="w-full min-h-[44px] bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-lg shadow-amber-500/20 active:scale-95 transition-all"
+                                className="w-full min-h-[44px] bg-obsidian hover:bg-brand text-white font-semibold py-2.5 px-4 rounded-lg text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                             >
-                                <Factory size={16} />
+                                <Factory size={15} className="text-amber-400" />
                                 <span>Tower Order</span>
                             </button>
                         ) : (
                             <>
                                 <button
+                                    type="button"
                                     onClick={handleAddToCart}
                                     disabled={product.stock === 0}
-                                    className={`min-h-[44px] py-2.5 px-3.5 rounded-xl border border-white/10 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
+                                    className={`min-h-[44px] py-2.5 px-3.5 rounded-lg border font-medium text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors ${
                                         product.stock > 0
-                                            ? 'bg-white/10 text-white hover:bg-white/15'
-                                            : 'bg-gray-800 text-gray-500 cursor-not-allowed'
+                                            ? 'bg-paper border-hairline text-ink hover:border-ink/40 cursor-pointer'
+                                            : 'bg-slate-100 border-hairline text-slate-400 cursor-not-allowed'
                                     }`}
                                     aria-label="Add to cart"
                                 >
-                                    <ShoppingCart size={16} />
+                                    <ShoppingCart size={15} />
                                     <span>Add{quantity && Number(quantity) > 1 ? ` (${quantity})` : ''}</span>
                                 </button>
 
                                 <button
+                                    type="button"
                                     onClick={async () => {
                                         if (product.stock === 0) {
                                             toast.error('This product is currently out of stock');
@@ -1094,13 +1102,13 @@ const ProductDetails = () => {
                                         }
                                     }}
                                     disabled={product.stock === 0}
-                                    className={`flex-1 min-h-[44px] py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition-all ${
+                                    className={`flex-1 min-h-[44px] py-2.5 px-4 rounded-lg font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors ${
                                         product.stock > 0
-                                            ? 'bg-tronix-primary text-white hover:bg-violet-600 shadow-violet-500/25'
-                                            : 'bg-gray-800 text-gray-500 cursor-not-allowed'
+                                            ? 'bg-brand text-white hover:bg-brand-hover cursor-pointer'
+                                            : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                                     }`}
                                 >
-                                    <Zap size={15} className="fill-current" />
+                                    <Zap size={15} />
                                     <span>{product.stock > 0 ? 'Buy Now' : 'Out of Stock'}</span>
                                 </button>
                             </>

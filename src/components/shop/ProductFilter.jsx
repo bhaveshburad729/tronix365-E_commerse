@@ -1,6 +1,5 @@
 import React from 'react';
-import { Filter, SlidersHorizontal, Check, ChevronDown } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { SlidersHorizontal, Check, ChevronDown } from 'lucide-react';
 
 const ProductFilter = ({
     categories,
@@ -12,31 +11,62 @@ const ProductFilter = ({
     setSortBy,
     showInStockOnly,
     setShowInStockOnly,
-    isMobile = false
+    isMobile = false,
 }) => {
-    const [isSortOpen, setIsSortOpen] = React.useState(false);
     return (
-        <div className={`bg-tronix-card/30 backdrop-blur-md border border-white/5 rounded-2xl p-6 ${isMobile ? '' : 'sticky top-24'}`}>
-            <div className="flex items-center gap-2 mb-6 text-white pb-4 border-b border-white/5">
-                <SlidersHorizontal size={20} className="text-tronix-primary" />
-                <h3 className="font-display font-bold text-lg">Filters</h3>
+        <div
+            className={`bg-stage border border-hairline rounded-xl p-5 sm:p-6 ${
+                isMobile ? '' : 'sticky top-24'
+            }`}
+        >
+            <div className="flex items-center justify-between mb-6 pb-4 border-b border-hairline">
+                <div className="flex items-center gap-2 text-ink">
+                    <SlidersHorizontal size={18} className="text-brand" />
+                    <h3 className="font-display font-semibold text-base">Filters</h3>
+                </div>
+                {(selectedCategory !== 'All' || priceRange < 10000 || sortBy || showInStockOnly) && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setSelectedCategory('All');
+                            setPriceRange(10000);
+                            setSortBy('');
+                            setShowInStockOnly(false);
+                        }}
+                        className="text-xs font-medium text-brand hover:underline cursor-pointer"
+                    >
+                        Reset
+                    </button>
+                )}
             </div>
 
             {/* Categories */}
-            <div className="mb-8">
-                <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">Categories</h4>
-                <div className="space-y-2">
+            <div className="mb-7">
+                <h4 className="font-mono text-[11px] font-bold text-ink-muted uppercase tracking-wider mb-3">
+                    Categories
+                </h4>
+                <div className="space-y-1 max-h-64 overflow-y-auto pr-1">
                     <button
+                        type="button"
                         onClick={() => setSelectedCategory('All')}
-                        className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${selectedCategory === 'All' ? 'bg-tronix-primary text-white' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}
+                        className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer ${
+                            selectedCategory === 'All'
+                                ? 'bg-ink text-white font-medium'
+                                : 'text-ink-muted hover:text-ink hover:bg-paper'
+                        }`}
                     >
                         All Categories
                     </button>
                     {categories.map((category) => (
                         <button
+                            type="button"
                             key={category}
                             onClick={() => setSelectedCategory(category)}
-                            className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${selectedCategory === category ? 'bg-tronix-primary text-white' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}
+                            className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors capitalize cursor-pointer ${
+                                selectedCategory === category
+                                    ? 'bg-ink text-white font-medium'
+                                    : 'text-ink-muted hover:text-ink hover:bg-paper'
+                            }`}
                         >
                             {category}
                         </button>
@@ -45,11 +75,13 @@ const ProductFilter = ({
             </div>
 
             {/* Price Range */}
-            <div className="mb-8">
-                <div className="flex justify-between items-center mb-4">
-                    <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider">Price Range</h4>
-                    <span className="text-xs text-tronix-accent bg-tronix-accent/10 px-2 py-1 rounded">
-                        ₹0 - ₹{priceRange}
+            <div className="mb-7 pt-5 border-t border-hairline">
+                <div className="flex justify-between items-center mb-3">
+                    <h4 className="font-mono text-[11px] font-bold text-ink-muted uppercase tracking-wider">
+                        Max Price
+                    </h4>
+                    <span className="font-mono text-xs font-bold text-ink bg-paper px-2 py-0.5 rounded border border-hairline tabular-nums">
+                        ₹0 – ₹{priceRange}
                     </span>
                 </div>
                 <input
@@ -59,72 +91,62 @@ const ProductFilter = ({
                     step="100"
                     value={priceRange}
                     onChange={(e) => setPriceRange(Number(e.target.value))}
-                    className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-tronix-primary"
+                    aria-label="Maximum price filter"
+                    className="w-full h-1.5 bg-hairline rounded-lg appearance-none cursor-pointer accent-brand"
                 />
             </div>
 
             {/* Sort By */}
-            <div className="mb-8 relative">
-                <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">Sort By</h4>
-
-                <button
-                    onClick={() => setIsSortOpen(!isSortOpen)}
-                    onBlur={() => setTimeout(() => setIsSortOpen(false), 200)}
-                    className="w-full flex items-center justify-between bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-white hover:bg-white/10 transition-colors focus:border-tronix-primary outline-none"
+            <div className="mb-7 pt-5 border-t border-hairline">
+                <label
+                    htmlFor={isMobile ? 'shop-sort-mobile' : 'shop-sort-desktop'}
+                    className="block font-mono text-[11px] font-bold text-ink-muted uppercase tracking-wider mb-3"
                 >
-                    <span className="text-sm">
-                        {sortBy === '' && 'Default'}
-                        {sortBy === 'price_asc' && 'Price: Low to High'}
-                        {sortBy === 'price_desc' && 'Price: High to Low'}
-                        {sortBy === 'name_asc' && 'Name: A to Z'}
-                    </span>
-                    <ChevronDown size={16} className={`text-gray-400 transition-transform ${isSortOpen ? 'rotate-180' : ''}`} />
-                </button>
-
-                <AnimatePresence>
-                    {isSortOpen && (
-                        <motion.div
-                            initial={{ opacity: 0, y: -10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            className="absolute mt-2 w-full bg-tronix-card border border-white/10 rounded-lg shadow-xl overflow-hidden z-20 backdrop-blur-xl"
-                        >
-                            {[
-                                { value: '', label: 'Default' },
-                                { value: 'price_asc', label: 'Price: Low to High' },
-                                { value: 'price_desc', label: 'Price: High to Low' },
-                                { value: 'name_asc', label: 'Name: A to Z' }
-                            ].map((option) => (
-                                <button
-                                    key={option.value}
-                                    onClick={() => {
-                                        setSortBy(option.value);
-                                        setIsSortOpen(false);
-                                    }}
-                                    className={`w-full text-left px-4 py-2.5 text-sm transition-colors ${sortBy === option.value ? 'bg-tronix-primary/20 text-tronix-primary font-medium' : 'text-gray-300 hover:bg-white/5 hover:text-white'}`}
-                                >
-                                    {option.label}
-                                </button>
-                            ))}
-                        </motion.div>
-                    )}
-                </AnimatePresence>
+                    Sort By
+                </label>
+                <div className="relative">
+                    <select
+                        id={isMobile ? 'shop-sort-mobile' : 'shop-sort-desktop'}
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value)}
+                        className="w-full appearance-none bg-paper border border-hairline rounded-lg px-3.5 py-2.5 pr-9 text-sm text-ink font-medium focus:border-brand focus:bg-stage outline-none transition-colors cursor-pointer"
+                    >
+                        <option value="">Default</option>
+                        <option value="price_asc">Price: Low to High</option>
+                        <option value="price_desc">Price: High to Low</option>
+                        <option value="name_asc">Name: A to Z</option>
+                    </select>
+                    <ChevronDown
+                        size={16}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none"
+                    />
+                </div>
             </div>
 
             {/* Availability */}
-            <div className="mb-6">
-                <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">Availability</h4>
-                <label className="flex items-center gap-3 cursor-pointer group">
-                    <div className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${showInStockOnly ? 'bg-tronix-primary border-tronix-primary' : 'border-gray-600 group-hover:border-gray-500'}`}>
-                        {showInStockOnly && <Check size={14} className="text-white" />}
+            <div className="pt-5 border-t border-hairline">
+                <h4 className="font-mono text-[11px] font-bold text-ink-muted uppercase tracking-wider mb-3">
+                    Availability
+                </h4>
+                <label className="flex items-center gap-3 cursor-pointer group select-none">
+                    <div
+                        className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${
+                            showInStockOnly
+                                ? 'bg-brand border-brand'
+                                : 'bg-stage border-slate-300 group-hover:border-ink'
+                        }`}
+                    >
+                        {showInStockOnly && <Check size={13} className="text-white" />}
                     </div>
                     <input
                         type="checkbox"
                         checked={showInStockOnly}
                         onChange={() => setShowInStockOnly(!showInStockOnly)}
-                        className="hidden"
+                        className="sr-only"
                     />
-                    <span className={`text-sm ${showInStockOnly ? 'text-white' : 'text-gray-400 group-hover:text-gray-300'}`}>In Stock Only</span>
+                    <span className={`text-sm ${showInStockOnly ? 'text-ink font-medium' : 'text-ink-muted group-hover:text-ink'}`}>
+                        In Stock Only
+                    </span>
                 </label>
             </div>
         </div>

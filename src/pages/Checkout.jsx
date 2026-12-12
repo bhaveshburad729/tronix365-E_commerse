@@ -458,397 +458,406 @@ const Checkout = () => {
     if (selectedItems.length === 0) return null;
 
     return (
-        <div className="min-h-screen pt-20 sm:pt-24 pb-32 lg:pb-12 px-3 sm:px-6 bg-[#0F172A]">
-            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
+        <div className="min-h-screen pt-20 sm:pt-24 pb-32 lg:pb-16 px-4 sm:px-6 lg:px-8 bg-paper text-ink">
+            <div className="max-w-7xl mx-auto">
+                <div className="pb-6 mb-8 border-b border-hairline">
+                    <h1 className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.02em] text-ink">
+                        Checkout
+                    </h1>
+                    <p className="text-sm text-ink-muted mt-1">
+                        Complete your delivery address, shipping preference, and secure payment.
+                    </p>
+                </div>
 
-                {/* LEFT COLUMN: Steps */}
-                <div className="lg:col-span-2 space-y-6">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
+                    {/* LEFT COLUMN: Steps */}
+                    <div className="lg:col-span-2 space-y-6">
 
-                    {/* STEP 1: ADDRESS */}
-                    <div className="bg-tronix-card border border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-xl">
-                        <div className="flex items-center justify-between mb-6 border-b border-white/5 pb-4">
-                            <div className="flex items-center gap-3">
-                                <span className="bg-tronix-primary text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">1</span>
-                                <div>
-                                    <h2 className="text-xl font-bold text-white">Delivery Address</h2>
-                                    {savedAddresses.length > 0 && (
-                                        <p className="text-xs text-gray-400">Choose from your saved addresses or enter a new one</p>
-                                    )}
-                                </div>
-                            </div>
-                            {user && (
-                                <Link
-                                    to="/dashboard"
-                                    className="hidden sm:flex items-center gap-1 text-xs text-tronix-primary hover:text-violet-300 transition-colors font-medium"
-                                >
-                                    <span>Manage Address Book</span>
-                                    <ChevronRight size={14} />
-                                </Link>
-                            )}
-                        </div>
-
-                        {/* Saved Addresses Quick Selector */}
-                        {user && savedAddresses.length > 0 && (
-                            <div className="mb-6 space-y-3">
-                                <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider">
-                                    Deliver To Saved Address
-                                </label>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    {savedAddresses.map((addr) => {
-                                        const isSelected = selectedAddressId === addr.id;
-                                        return (
-                                            <div
-                                                key={addr.id}
-                                                onClick={() => handleSelectSavedAddress(addr)}
-                                                className={`p-4 rounded-xl border cursor-pointer transition-all relative flex flex-col justify-between ${
-                                                    isSelected
-                                                        ? 'bg-tronix-primary/15 border-tronix-primary shadow-lg shadow-tronix-primary/10 ring-1 ring-tronix-primary'
-                                                        : 'bg-white/5 border-white/10 hover:border-white/20 hover:bg-white/[0.07]'
-                                                }`}
-                                            >
-                                                <div>
-                                                    <div className="flex items-center justify-between gap-2 mb-2">
-                                                        <span className="px-2.5 py-0.5 rounded-md bg-white/10 text-white text-xs font-semibold flex items-center gap-1">
-                                                            {getAddressTypeIcon(addr.label)}
-                                                            {addr.label || 'Home'}
-                                                        </span>
-                                                        <div className="flex items-center gap-1.5">
-                                                            {addr.is_default && (
-                                                                <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                                                                    Default
-                                                                </span>
-                                                            )}
-                                                            <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                                                                isSelected ? 'border-tronix-primary bg-tronix-primary' : 'border-white/30'
-                                                            }`}>
-                                                                {isSelected && <Check size={10} className="text-white stroke-[3]" />}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <p className="font-bold text-white text-sm">{addr.full_name}</p>
-                                                    <p className="text-xs text-gray-400 mt-0.5">{addr.phone}</p>
-                                                    <p className="text-xs text-gray-300 mt-1 line-clamp-2 leading-relaxed">
-                                                        {addr.address_line}, {addr.city}, {addr.state} - {addr.pincode}
-                                                    </p>
-                                                </div>
-
-                                                {addr.is_gst_invoice && addr.gstin && (
-                                                    <div className="mt-2 text-[11px] text-violet-300 font-mono">
-                                                        GST: {addr.gstin}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        );
-                                    })}
-
-                                    {/* Option to enter a brand new address */}
-                                    <div
-                                        onClick={handleSelectNewAddress}
-                                        className={`p-4 rounded-xl border border-dashed cursor-pointer transition-all flex flex-col items-center justify-center text-center min-h-[110px] ${
-                                            selectedAddressId === 'new'
-                                                ? 'bg-tronix-primary/10 border-tronix-primary text-white ring-1 ring-tronix-primary'
-                                                : 'bg-white/[0.02] border-white/20 text-gray-400 hover:border-white/40 hover:text-white'
-                                        }`}
-                                    >
-                                        <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mb-1 text-tronix-primary">
-                                            <Plus size={16} />
-                                        </div>
-                                        <span className="text-xs font-semibold">Enter A Different Address</span>
-                                        <span className="text-[10px] text-gray-500 mt-0.5">Use new recipient or location</span>
-                                    </div>
-                                </div>
-
-                                {selectedAddressId !== 'new' && (
-                                    <div className="flex items-center justify-between pt-1">
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowAddressForm(!showAddressForm)}
-                                            className="text-xs text-tronix-primary hover:text-violet-300 transition-colors flex items-center gap-1 font-medium"
-                                        >
-                                            <Edit2 size={12} />
-                                            <span>{showAddressForm ? 'Hide address details form' : 'Review or modify details for this order'}</span>
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-                        {/* Confirmation pill when saved address is active without expanded form */}
-                        {selectedAddressId !== 'new' && !showAddressForm && savedAddresses.length > 0 && (
-                            <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-between text-xs text-emerald-300 mb-2">
-                                <div className="flex items-center gap-2">
-                                    <Check size={16} className="text-emerald-400 flex-shrink-0" />
-                                    <span>
-                                        Shipping to: <strong>{address.fullName}</strong> ({address.city} - {address.pincode})
-                                    </span>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => setShowAddressForm(true)}
-                                    className="text-white hover:underline font-semibold text-xs ml-2"
-                                >
-                                    Edit Details
-                                </button>
-                            </div>
-                        )}
-
-                        {/* Address Form (Shown if new address chosen, no saved address, or expanded) */}
-                        {(selectedAddressId === 'new' || savedAddresses.length === 0 || showAddressForm) && (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-                                <div className="md:col-span-2">
-                                    <label className="block text-gray-400 text-xs sm:text-sm mb-1 font-medium">Full Name</label>
-                                    <input
-                                        type="text" name="fullName" value={address.fullName} onChange={handleInputChange}
-                                        autoComplete="name"
-                                        className="w-full bg-white/5 border border-white/10 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 text-base sm:text-sm text-white focus:border-tronix-primary outline-none transition-colors"
-                                        placeholder="Full Name"
-                                    />
-                                </div>
-                                <div className="md:col-span-2">
-                                    <label className="block text-gray-400 text-xs sm:text-sm mb-1 font-medium">Email Address</label>
-                                    <input
-                                        type="email" name="email" value={address.email} onChange={handleInputChange}
-                                        autoComplete="email"
-                                        className="w-full bg-white/5 border border-white/10 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 text-base sm:text-sm text-white focus:border-tronix-primary outline-none transition-colors"
-                                        placeholder="abc@example.com"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-gray-400 text-xs sm:text-sm mb-1 font-medium">Mobile Number</label>
-                                    <input
-                                        type="tel" name="mobile" value={address.mobile} onChange={handleInputChange}
-                                        onBlur={(e) => syncCheckoutPhone(e.target.value)}
-                                        autoComplete="tel"
-                                        inputMode="numeric"
-                                        pattern="[0-9]*"
-                                        className="w-full bg-white/5 border border-white/10 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 text-base sm:text-sm text-white focus:border-tronix-primary outline-none transition-colors"
-                                        placeholder="9876543210"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-gray-400 text-xs sm:text-sm mb-1 font-medium">Pincode</label>
-                                    <div className="relative">
-                                        <input
-                                            type="text" name="pincode" value={address.pincode} onChange={handleInputChange}
-                                            maxLength={6}
-                                            autoComplete="postal-code"
-                                            inputMode="numeric"
-                                            pattern="[0-9]*"
-                                            className={`w-full bg-white/5 border ${pincodeError ? 'border-red-500' : 'border-white/10'} rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 text-base sm:text-sm text-white focus:border-tronix-primary outline-none transition-colors`}
-                                            placeholder="110001"
-                                        />
-                                        {isPincodeLoading && (
-                                            <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                                                <Loader size={16} className="text-tronix-primary animate-spin" />
-                                            </div>
+                        {/* STEP 1: ADDRESS */}
+                        <div className="bg-stage border border-hairline rounded-xl p-5 sm:p-6">
+                            <div className="flex items-center justify-between mb-6 border-b border-hairline pb-4">
+                                <div className="flex items-center gap-3">
+                                    <span className="font-mono bg-ink text-white w-7 h-7 rounded-md flex items-center justify-center font-bold text-xs">1</span>
+                                    <div>
+                                        <h2 className="font-display text-lg font-semibold text-ink">Delivery Address</h2>
+                                        {savedAddresses.length > 0 && (
+                                            <p className="text-xs text-ink-muted">Choose from your saved addresses or enter a new one</p>
                                         )}
                                     </div>
-                                    {pincodeError && (
-                                        <p className="text-red-500 text-xs mt-1 flex items-center gap-1">
-                                            <AlertCircle size={12} /> {pincodeError}
-                                        </p>
-                                    )}
                                 </div>
-                                <div className="md:col-span-2">
-                                    <label className="block text-gray-400 text-xs sm:text-sm mb-1 font-medium">Flat, House no., Building, Company, Apartment</label>
-                                    <input
-                                        type="text" name="addressLine" value={address.addressLine} onChange={handleInputChange}
-                                        autoComplete="street-address"
-                                        className="w-full bg-white/5 border border-white/10 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 text-base sm:text-sm text-white focus:border-tronix-primary outline-none transition-colors"
-                                        placeholder="123 Innovation Tower"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-gray-400 text-xs sm:text-sm mb-1 font-medium">City</label>
-                                    <input
-                                        type="text" name="city" value={address.city} onChange={handleInputChange}
-                                        autoComplete="address-level2"
-                                        className="w-full bg-white/5 border border-white/10 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 text-base sm:text-sm text-white focus:border-tronix-primary outline-none transition-colors"
-                                        placeholder="New Delhi"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-gray-400 text-xs sm:text-sm mb-1 font-medium">State</label>
-                                    <input
-                                        type="text" name="state" value={address.state} onChange={handleInputChange}
-                                        autoComplete="address-level1"
-                                        className="w-full bg-white/5 border border-white/10 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 text-base sm:text-sm text-white focus:border-tronix-primary outline-none transition-colors"
-                                        placeholder="Delhi"
-                                    />
-                                </div>
-
-                                {/* Save to address book option if logged in and entering new */}
-                                {user && selectedAddressId === 'new' && (
-                                    <div className="md:col-span-2 pt-2">
-                                        <label className="flex items-center gap-2 cursor-pointer select-none bg-white/[0.03] border border-white/10 p-3 rounded-xl">
-                                            <input
-                                                type="checkbox"
-                                                checked={saveThisAddress}
-                                                onChange={(e) => setSaveThisAddress(e.target.checked)}
-                                                className="w-4 h-4 rounded text-tronix-primary bg-black/40 border-white/20 accent-tronix-primary cursor-pointer"
-                                            />
-                                            <span className="text-xs text-gray-300">
-                                                Save this address to my Address Book for 1-click checkout on future orders
-                                            </span>
-                                        </label>
-                                    </div>
+                                {user && (
+                                    <Link
+                                        to="/dashboard"
+                                        className="hidden sm:flex items-center gap-1 text-xs text-brand hover:underline font-medium"
+                                    >
+                                        <span>Manage Address Book</span>
+                                        <ChevronRight size={14} />
+                                    </Link>
                                 )}
                             </div>
-                        )}
 
-                        {/* ALWAYS PRESENT: GST & B2B Business Invoicing Option */}
-                        <div className="pt-4 border-t border-white/10 mt-4">
-                            <label className={`flex items-start sm:items-center gap-3 p-4 rounded-xl border transition-all cursor-pointer ${
-                                address.isGstInvoice 
-                                    ? 'bg-violet-600/15 border-violet-500/40 ring-1 ring-violet-500/30' 
-                                    : 'bg-white/[0.03] border-white/10 hover:border-white/20 hover:bg-white/[0.05]'
-                            }`}>
-                                <input
-                                    type="checkbox"
-                                    name="isGstInvoice"
-                                    checked={address.isGstInvoice}
-                                    onChange={(e) => setAddress({ ...address, isGstInvoice: e.target.checked })}
-                                    className="mt-0.5 sm:mt-0 w-5 h-5 text-violet-500 accent-violet-500 rounded cursor-pointer flex-shrink-0"
-                                />
-                                <div className="flex-1">
-                                    <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <p className="text-sm font-bold text-white flex items-center gap-2">
-                                            <span>🏢 I require a GST Invoice / B2B Company Billing</span>
-                                        </p>
-                                        <span className="text-[11px] font-semibold uppercase tracking-wider bg-violet-500/20 text-violet-300 px-2.5 py-0.5 rounded-full border border-violet-500/30">
-                                            Claim 18% Input Tax Credit
+                            {/* Saved Addresses Quick Selector */}
+                            {user && savedAddresses.length > 0 && (
+                                <div className="mb-6 space-y-3">
+                                    <label className="block font-mono text-[11px] font-bold text-ink-muted uppercase tracking-wider">
+                                        Deliver To Saved Address
+                                    </label>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        {savedAddresses.map((addr) => {
+                                            const isSelected = selectedAddressId === addr.id;
+                                            return (
+                                                <div
+                                                    key={addr.id}
+                                                    onClick={() => handleSelectSavedAddress(addr)}
+                                                    className={`p-4 rounded-lg border cursor-pointer transition-colors relative flex flex-col justify-between ${
+                                                        isSelected
+                                                            ? 'bg-brand/5 border-brand'
+                                                            : 'bg-paper/50 border-hairline hover:border-ink/30'
+                                                    }`}
+                                                >
+                                                    <div>
+                                                        <div className="flex items-center justify-between gap-2 mb-2">
+                                                            <span className="px-2 py-0.5 rounded bg-stage border border-hairline text-ink text-xs font-medium flex items-center gap-1">
+                                                                {getAddressTypeIcon(addr.label)}
+                                                                {addr.label || 'Home'}
+                                                            </span>
+                                                            <div className="flex items-center gap-1.5">
+                                                                {addr.is_default && (
+                                                                    <span className="font-mono text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                                                        Default
+                                                                    </span>
+                                                                )}
+                                                                <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                                                                    isSelected ? 'border-brand bg-brand' : 'border-slate-300'
+                                                                }`}>
+                                                                    {isSelected && <Check size={10} className="text-white stroke-[3]" />}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <p className="font-display font-semibold text-ink text-sm">{addr.full_name}</p>
+                                                        <p className="font-mono text-xs text-ink-muted mt-0.5">{addr.phone}</p>
+                                                        <p className="text-xs text-ink-muted mt-1 line-clamp-2 leading-relaxed">
+                                                            {addr.address_line}, {addr.city}, {addr.state} - {addr.pincode}
+                                                        </p>
+                                                    </div>
+
+                                                    {addr.is_gst_invoice && addr.gstin && (
+                                                        <div className="mt-2 text-[11px] text-brand font-mono font-semibold">
+                                                            GST: {addr.gstin}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+
+                                        {/* Option to enter a brand new address */}
+                                        <div
+                                            onClick={handleSelectNewAddress}
+                                            className={`p-4 rounded-lg border border-dashed cursor-pointer transition-colors flex flex-col items-center justify-center text-center min-h-[110px] ${
+                                                selectedAddressId === 'new'
+                                                    ? 'bg-brand/5 border-brand text-ink'
+                                                    : 'bg-paper/40 border-slate-300 text-ink-muted hover:border-ink hover:text-ink'
+                                            }`}
+                                        >
+                                            <div className="w-8 h-8 rounded-lg bg-stage border border-hairline flex items-center justify-center mb-1.5 text-brand">
+                                                <Plus size={16} />
+                                            </div>
+                                            <span className="text-xs font-semibold">Enter A Different Address</span>
+                                            <span className="text-[11px] text-ink-muted mt-0.5">Use new recipient or location</span>
+                                        </div>
+                                    </div>
+
+                                    {selectedAddressId !== 'new' && (
+                                        <div className="flex items-center justify-between pt-1">
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowAddressForm(!showAddressForm)}
+                                                className="text-xs text-brand hover:underline transition-colors flex items-center gap-1 font-medium cursor-pointer"
+                                            >
+                                                <Edit2 size={12} />
+                                                <span>{showAddressForm ? 'Hide address details form' : 'Review or modify details for this order'}</span>
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* Confirmation pill when saved address is active without expanded form */}
+                            {selectedAddressId !== 'new' && !showAddressForm && savedAddresses.length > 0 && (
+                                <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-between text-xs text-emerald-900 mb-2">
+                                    <div className="flex items-center gap-2">
+                                        <Check size={15} className="text-emerald-700 flex-shrink-0" />
+                                        <span>
+                                            Shipping to: <strong>{address.fullName}</strong> ({address.city} - {address.pincode})
                                         </span>
                                     </div>
-                                    <p className="text-xs text-gray-400 mt-0.5">
-                                        Enter your company details and GSTIN to receive an official B2B Tax Invoice with Input Tax Credit (ITC).
-                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowAddressForm(true)}
+                                        className="text-emerald-950 hover:underline font-semibold text-xs ml-2 cursor-pointer"
+                                    >
+                                        Edit Details
+                                    </button>
                                 </div>
-                            </label>
+                            )}
 
-                            {address.isGstInvoice && (
-                                <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4 bg-black/40 border border-violet-500/30 p-4 sm:p-5 rounded-xl">
-                                    <div>
-                                        <label className="block text-violet-300 text-xs uppercase font-bold tracking-wider mb-1">
-                                            Company / Business Name *
-                                        </label>
+                            {/* Address Form */}
+                            {(selectedAddressId === 'new' || savedAddresses.length === 0 || showAddressForm) && (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="md:col-span-2">
+                                        <label className="block text-ink text-xs font-medium mb-1.5">Full Name</label>
                                         <input
-                                            type="text"
-                                            name="companyName"
-                                            required
-                                            value={address.companyName}
-                                            onChange={handleInputChange}
-                                            placeholder="e.g. Acme Technologies Pvt Ltd"
-                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:border-violet-500 outline-none text-sm transition-colors"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-violet-300 text-xs uppercase font-bold tracking-wider mb-1">
-                                            GSTIN Number (15 Digits) *
-                                        </label>
-                                        <input
-                                            type="text"
-                                            name="gstin"
-                                            required
-                                            maxLength={15}
-                                            value={address.gstin}
-                                            onChange={(e) => setAddress({ ...address, gstin: e.target.value.toUpperCase() })}
-                                            placeholder="e.g. 27AAAAA0000A1Z5"
-                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:border-violet-500 outline-none font-mono text-sm tracking-wider uppercase transition-colors"
+                                            type="text" name="fullName" value={address.fullName} onChange={handleInputChange}
+                                            autoComplete="name"
+                                            className="w-full min-h-[42px] bg-paper border border-hairline rounded-lg px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:bg-stage outline-none transition-colors"
+                                            placeholder="Full Name"
                                         />
                                     </div>
                                     <div className="md:col-span-2">
-                                        <label className="block text-gray-400 text-xs mb-1">
-                                            Registered Business Address (Optional — defaults to delivery address)
-                                        </label>
+                                        <label className="block text-ink text-xs font-medium mb-1.5">Email Address</label>
                                         <input
-                                            type="text"
-                                            name="companyAddress"
-                                            value={address.companyAddress}
-                                            onChange={handleInputChange}
-                                            placeholder="Registered Office Address (Leave blank to use delivery address)"
-                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:border-violet-500 outline-none text-sm"
+                                            type="email" name="email" value={address.email} onChange={handleInputChange}
+                                            autoComplete="email"
+                                            className="w-full min-h-[42px] bg-paper border border-hairline rounded-lg px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:bg-stage outline-none transition-colors"
+                                            placeholder="you@example.com"
                                         />
                                     </div>
+                                    <div>
+                                        <label className="block text-ink text-xs font-medium mb-1.5">Mobile Number</label>
+                                        <input
+                                            type="tel" name="mobile" value={address.mobile} onChange={handleInputChange}
+                                            onBlur={(e) => syncCheckoutPhone(e.target.value)}
+                                            autoComplete="tel"
+                                            inputMode="numeric"
+                                            pattern="[0-9]*"
+                                            className="w-full min-h-[42px] bg-paper border border-hairline rounded-lg px-3.5 py-2.5 text-sm font-mono text-ink focus:border-brand focus:bg-stage outline-none transition-colors"
+                                            placeholder="9876543210"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-ink text-xs font-medium mb-1.5">Pincode</label>
+                                        <div className="relative">
+                                            <input
+                                                type="text" name="pincode" value={address.pincode} onChange={handleInputChange}
+                                                maxLength={6}
+                                                autoComplete="postal-code"
+                                                inputMode="numeric"
+                                                pattern="[0-9]*"
+                                                className={`w-full min-h-[42px] bg-paper border ${pincodeError ? 'border-red-500' : 'border-hairline'} rounded-lg px-3.5 py-2.5 text-sm font-mono text-ink focus:border-brand focus:bg-stage outline-none transition-colors`}
+                                                placeholder="411041"
+                                            />
+                                            {isPincodeLoading && (
+                                                <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                                                    <Loader size={15} className="text-brand animate-spin" />
+                                                </div>
+                                            )}
+                                        </div>
+                                        {pincodeError && (
+                                            <p className="text-red-600 text-xs mt-1 flex items-center gap-1">
+                                                <AlertCircle size={12} /> {pincodeError}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div className="md:col-span-2">
+                                        <label className="block text-ink text-xs font-medium mb-1.5">Flat, House no., Building, Company, Apartment</label>
+                                        <input
+                                            type="text" name="addressLine" value={address.addressLine} onChange={handleInputChange}
+                                            autoComplete="street-address"
+                                            className="w-full min-h-[42px] bg-paper border border-hairline rounded-lg px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:bg-stage outline-none transition-colors"
+                                            placeholder="123 Innovation Tower"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-ink text-xs font-medium mb-1.5">City</label>
+                                        <input
+                                            type="text" name="city" value={address.city} onChange={handleInputChange}
+                                            autoComplete="address-level2"
+                                            className="w-full min-h-[42px] bg-paper border border-hairline rounded-lg px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:bg-stage outline-none transition-colors"
+                                            placeholder="Pune"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-ink text-xs font-medium mb-1.5">State</label>
+                                        <input
+                                            type="text" name="state" value={address.state} onChange={handleInputChange}
+                                            autoComplete="address-level1"
+                                            className="w-full min-h-[42px] bg-paper border border-hairline rounded-lg px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:bg-stage outline-none transition-colors"
+                                            placeholder="Maharashtra"
+                                        />
+                                    </div>
+
+                                    {user && selectedAddressId === 'new' && (
+                                        <div className="md:col-span-2 pt-1">
+                                            <label className="flex items-center gap-2.5 cursor-pointer select-none bg-paper border border-hairline p-3 rounded-lg">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={saveThisAddress}
+                                                    onChange={(e) => setSaveThisAddress(e.target.checked)}
+                                                    className="w-4 h-4 rounded accent-brand cursor-pointer"
+                                                />
+                                                <span className="text-xs text-ink-muted">
+                                                    Save this address to my Address Book for faster checkout on future orders
+                                                </span>
+                                            </label>
+                                        </div>
+                                    )}
                                 </div>
                             )}
-                        </div>
-                    </div>
 
-                    {/* STEP 2: SHIPPING METHOD */}
-                    <ShippingMethodSelector
-                        shippingOptions={SHIPPING_OPTIONS}
-                        selectedShipping={selectedShipping}
-                        setSelectedShipping={setSelectedShipping}
-                    />
+                            {/* GST & B2B Business Invoicing Option */}
+                            <div className="pt-5 border-t border-hairline mt-5">
+                                <label className={`flex items-start sm:items-center gap-3 p-4 rounded-lg border transition-colors cursor-pointer ${
+                                    address.isGstInvoice
+                                        ? 'bg-brand/5 border-brand'
+                                        : 'bg-paper/50 border-hairline hover:border-ink/30'
+                                }`}>
+                                    <input
+                                        type="checkbox"
+                                        name="isGstInvoice"
+                                        checked={address.isGstInvoice}
+                                        onChange={(e) => setAddress({ ...address, isGstInvoice: e.target.checked })}
+                                        className="mt-0.5 sm:mt-0 w-4 h-4 accent-brand rounded cursor-pointer flex-shrink-0"
+                                    />
+                                    <div className="flex-1">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <p className="text-sm font-semibold text-ink">
+                                                I require a GST Invoice / B2B Company Billing
+                                            </p>
+                                            <span className="font-mono text-[10px] font-bold uppercase tracking-wider bg-stage text-brand px-2 py-0.5 rounded border border-brand/30">
+                                                Claim 18% ITC
+                                            </span>
+                                        </div>
+                                        <p className="text-xs text-ink-muted mt-0.5">
+                                            Enter your company details and GSTIN to receive an official B2B Tax Invoice.
+                                        </p>
+                                    </div>
+                                </label>
 
-                    {/* STEP 3: PAYMENT */}
-                    <div className="bg-tronix-card border border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-xl">
-                        <div className="flex items-center gap-3 mb-6 border-b border-white/5 pb-4">
-                            <span className="bg-tronix-primary text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">3</span>
-                            <h2 className="text-xl font-bold text-white">Payment Method</h2>
-                        </div>
-
-                        <div className="space-y-4">
-                            <label className={`flex items-start sm:items-center p-4 border rounded-xl cursor-pointer transition-all ${paymentMethod === 'payu' ? 'border-tronix-primary bg-tronix-primary/10 ring-1 ring-tronix-primary/30' : 'border-white/10 hover:border-white/30'}`}>
-                                <input
-                                    type="radio" name="payment" value="payu"
-                                    checked={paymentMethod === 'payu'} onChange={() => setPaymentMethod('payu')}
-                                    className="mt-1 sm:mt-0 w-5 h-5 text-tronix-primary accent-tronix-primary cursor-pointer flex-shrink-0"
-                                />
-                                <div className="ml-3 sm:ml-4 flex-1">
-                                    <div className="flex flex-wrap items-center gap-2 font-bold text-white">
-                                        <span className="text-base sm:text-lg">Online Payment</span>
-                                        <div className="flex flex-wrap gap-1.5 ml-0 sm:ml-2">
-                                            <span className="bg-white/10 px-2 py-0.5 rounded text-[11px] text-gray-200 font-medium">UPI</span>
-                                            <span className="bg-white/10 px-2 py-0.5 rounded text-[11px] text-gray-200 font-medium">Cards</span>
-                                            <span className="bg-white/10 px-2 py-0.5 rounded text-[11px] text-gray-200 font-medium">NetBanking</span>
-                                            <span className="bg-white/10 px-2 py-0.5 rounded text-[11px] text-gray-200 font-medium">Wallets</span>
+                                {address.isGstInvoice && (
+                                    <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4 bg-paper border border-hairline p-4 sm:p-5 rounded-lg">
+                                        <div>
+                                            <label className="block text-ink font-mono text-[11px] uppercase font-bold tracking-wider mb-1.5">
+                                                Company / Business Name *
+                                            </label>
+                                            <input
+                                                type="text"
+                                                name="companyName"
+                                                required
+                                                value={address.companyName}
+                                                onChange={handleInputChange}
+                                                placeholder="e.g. Acme Technologies Pvt Ltd"
+                                                className="w-full min-h-[40px] bg-stage border border-hairline rounded-lg px-3.5 py-2 text-ink focus:border-brand outline-none text-sm transition-colors"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-ink font-mono text-[11px] uppercase font-bold tracking-wider mb-1.5">
+                                                GSTIN Number (15 Digits) *
+                                            </label>
+                                            <input
+                                                type="text"
+                                                name="gstin"
+                                                required
+                                                maxLength={15}
+                                                value={address.gstin}
+                                                onChange={(e) => setAddress({ ...address, gstin: e.target.value.toUpperCase() })}
+                                                placeholder="e.g. 27AAAAA0000A1Z5"
+                                                className="w-full min-h-[40px] bg-stage border border-hairline rounded-lg px-3.5 py-2 text-ink focus:border-brand outline-none font-mono text-sm tracking-wider uppercase transition-colors"
+                                            />
+                                        </div>
+                                        <div className="md:col-span-2">
+                                            <label className="block text-ink-muted text-xs mb-1.5">
+                                                Registered Business Address (Optional — defaults to delivery address)
+                                            </label>
+                                            <input
+                                                type="text"
+                                                name="companyAddress"
+                                                value={address.companyAddress}
+                                                onChange={handleInputChange}
+                                                placeholder="Registered Office Address (Leave blank to use delivery address)"
+                                                className="w-full min-h-[40px] bg-stage border border-hairline rounded-lg px-3.5 py-2 text-ink focus:border-brand outline-none text-sm"
+                                            />
                                         </div>
                                     </div>
-                                    <p className="text-xs sm:text-sm text-gray-400 mt-1">
-                                        Fast and secure payment via UPI (Google Pay, PhonePe, Paytm, BHIM), Cards, or NetBanking
-                                    </p>
-                                </div>
-                                <div className="hidden sm:flex items-center gap-1.5 text-xs text-emerald-400 font-semibold bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg flex-shrink-0 ml-2">
-                                    <ShieldCheck size={16} />
-                                    <span>100% Secure</span>
-                                </div>
-                            </label>
+                                )}
+                            </div>
+                        </div>
 
-                            <label className={`flex items-center p-4 border rounded-xl cursor-not-allowed border-white/5 opacity-50`}>
-                                <input type="radio" disabled className="w-5 h-5" />
-                                <div className="ml-4">
-                                    <div className="font-bold text-gray-400">Cash on Delivery</div>
-                                    <p className="text-sm text-gray-500">Currently unavailable for your location</p>
-                                </div>
-                            </label>
+                        {/* STEP 2: SHIPPING METHOD */}
+                        <ShippingMethodSelector
+                            shippingOptions={SHIPPING_OPTIONS}
+                            selectedShipping={selectedShipping}
+                            setSelectedShipping={setSelectedShipping}
+                        />
+
+                        {/* STEP 3: PAYMENT */}
+                        <div className="bg-stage border border-hairline rounded-xl p-5 sm:p-6">
+                            <div className="flex items-center gap-3 mb-5 border-b border-hairline pb-4">
+                                <span className="font-mono bg-ink text-white w-7 h-7 rounded-md flex items-center justify-center font-bold text-xs">3</span>
+                                <h2 className="font-display text-lg font-semibold text-ink">Payment Method</h2>
+                            </div>
+
+                            <div className="space-y-3">
+                                <label className={`flex items-start sm:items-center p-4 border rounded-lg cursor-pointer transition-colors ${paymentMethod === 'payu' ? 'border-brand bg-brand/5' : 'border-hairline hover:border-ink/30'}`}>
+                                    <input
+                                        type="radio" name="payment" value="payu"
+                                        checked={paymentMethod === 'payu'} onChange={() => setPaymentMethod('payu')}
+                                        className="mt-1 sm:mt-0 w-4 h-4 accent-brand cursor-pointer flex-shrink-0"
+                                    />
+                                    <div className="ml-3 sm:ml-4 flex-1">
+                                        <div className="flex flex-wrap items-center gap-2 font-semibold text-ink">
+                                            <span className="text-sm sm:text-base">Online Payment (PayU)</span>
+                                            <div className="flex flex-wrap gap-1.5">
+                                                <span className="font-mono bg-paper border border-hairline px-2 py-0.5 rounded text-[10px] text-ink-muted font-medium">UPI</span>
+                                                <span className="font-mono bg-paper border border-hairline px-2 py-0.5 rounded text-[10px] text-ink-muted font-medium">Cards</span>
+                                                <span className="font-mono bg-paper border border-hairline px-2 py-0.5 rounded text-[10px] text-ink-muted font-medium">NetBanking</span>
+                                                <span className="font-mono bg-paper border border-hairline px-2 py-0.5 rounded text-[10px] text-ink-muted font-medium">Wallets</span>
+                                            </div>
+                                        </div>
+                                        <p className="text-xs text-ink-muted mt-1">
+                                            Secure payment via UPI (GPay, PhonePe, Paytm), Credit/Debit Cards, or NetBanking
+                                        </p>
+                                    </div>
+                                    <div className="hidden sm:flex items-center gap-1.5 text-xs text-emerald-700 font-medium bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md flex-shrink-0 ml-2">
+                                        <ShieldCheck size={15} />
+                                        <span>Verified</span>
+                                    </div>
+                                </label>
+
+                                <label className="flex items-center p-4 border rounded-lg cursor-not-allowed border-hairline bg-paper/50 opacity-50">
+                                    <input type="radio" disabled className="w-4 h-4" />
+                                    <div className="ml-4">
+                                        <div className="font-medium text-sm text-ink-muted">Cash on Delivery</div>
+                                        <p className="text-xs text-ink-muted">Currently unavailable for your location</p>
+                                    </div>
+                                </label>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                {/* RIGHT COLUMN: Order Summary (Sticky) */}
-                <div className="lg:col-span-1">
-                    <CheckoutOrderSummary
-                        appliedCoupon={appliedCoupon}
-                        setAppliedCoupon={setAppliedCoupon}
-                        couponCode={couponCode}
-                        setCouponCode={setCouponCode}
-                        handleApplyCoupon={handleApplyCoupon}
-                        isApplyingCoupon={isApplyingCoupon}
-                        standaloneItems={standaloneItems}
-                        bundleGroups={bundleGroups}
-                        selectedItems={selectedItems}
-                        subtotal={subtotal}
-                        totalDiscount={totalDiscount}
-                        cgst={cgst}
-                        sgst={sgst}
-                        activeShipping={activeShipping}
-                        totalAmount={totalAmount}
-                        user={user}
-                        loading={loading}
-                        handlePayment={handlePayment}
-                    />
+                    {/* RIGHT COLUMN: Order Summary (Sticky) */}
+                    <div className="lg:col-span-1">
+                        <CheckoutOrderSummary
+                            appliedCoupon={appliedCoupon}
+                            setAppliedCoupon={setAppliedCoupon}
+                            couponCode={couponCode}
+                            setCouponCode={setCouponCode}
+                            handleApplyCoupon={handleApplyCoupon}
+                            isApplyingCoupon={isApplyingCoupon}
+                            standaloneItems={standaloneItems}
+                            bundleGroups={bundleGroups}
+                            selectedItems={selectedItems}
+                            subtotal={subtotal}
+                            totalDiscount={totalDiscount}
+                            cgst={cgst}
+                            sgst={sgst}
+                            activeShipping={activeShipping}
+                            totalAmount={totalAmount}
+                            user={user}
+                            loading={loading}
+                            handlePayment={handlePayment}
+                        />
+                    </div>
                 </div>
             </div>
         </div>

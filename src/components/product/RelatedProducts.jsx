@@ -59,25 +59,17 @@ const RelatedProducts = ({ productId, category }) => {
 
     if (loading) {
         return (
-            <section className="mt-16 sm:mt-24 border-t border-white/10 pt-12">
-                <div className="flex items-center justify-between mb-8">
-                    <div className="flex items-center gap-3">
-                        <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
-                            <Sparkles size={20} />
-                        </div>
-                        <div>
-                            <h2 className="text-xl sm:text-2xl font-display font-bold text-white">
-                                Related Products {category ? <span className="text-purple-400 font-normal">in {category}</span> : null}
-                            </h2>
-                            <p className="text-xs sm:text-sm text-gray-400">
-                                Explore complementary components and modules in the same category
-                            </p>
-                        </div>
-                    </div>
-                    <div className="hidden md:block flex-1 max-w-xs h-px bg-gradient-to-r from-purple-500/40 to-transparent ml-6"></div>
+            <section className="mt-16 border-t border-hairline pt-12">
+                <div className="mb-8">
+                    <h2 className="text-xl sm:text-2xl font-display font-semibold text-ink">
+                        Related Components{category ? ` in ${category}` : ''}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-ink-muted mt-1">
+                        Complementary parts and modules in the same category.
+                    </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                     {[...Array(4)].map((_, i) => (
                         <ProductCardSkeleton key={i} />
                     ))}
@@ -89,25 +81,17 @@ const RelatedProducts = ({ productId, category }) => {
     if (recommendations.length === 0) return null;
 
     return (
-        <section className="mt-16 sm:mt-24 border-t border-white/10 pt-12">
-            <div className="flex items-center justify-between mb-8">
-                <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
-                        <Sparkles size={20} />
-                    </div>
-                    <div>
-                        <h2 className="text-xl sm:text-2xl font-display font-bold text-white">
-                            Related Products {category ? <span className="text-purple-400 font-normal">in {category}</span> : null}
-                        </h2>
-                        <p className="text-xs sm:text-sm text-gray-400">
-                            Explore complementary components and modules in the same category
-                        </p>
-                    </div>
-                </div>
-                <div className="hidden md:block flex-1 max-w-xs h-px bg-gradient-to-r from-purple-500/40 to-transparent ml-6"></div>
+        <section className="mt-16 border-t border-hairline pt-12">
+            <div className="mb-8">
+                <h2 className="text-xl sm:text-2xl font-display font-semibold text-ink">
+                    Related Components{category ? ` in ${category}` : ''}
+                </h2>
+                <p className="text-xs sm:text-sm text-ink-muted mt-1">
+                    Complementary parts and modules in the same category.
+                </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                 {recommendations.slice(0, 4).map((product) => (
                     <ProductCard key={product.id} product={product} />
                 ))}

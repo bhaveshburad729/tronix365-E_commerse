@@ -218,49 +218,41 @@ const Signup = () => {
     };
 
     return (
-        <div className="min-h-screen lg:h-screen lg:overflow-hidden grid grid-cols-1 lg:grid-cols-2 bg-tronix-bg relative overflow-hidden">
+        <div className="min-h-screen lg:h-screen lg:overflow-hidden grid grid-cols-1 lg:grid-cols-2 bg-paper text-ink">
             {/* LEFT COLUMN: AUTH FORM */}
-            <div className="flex flex-col justify-center items-center px-4 sm:px-6 py-6 lg:py-8 bg-tronix-bg relative overflow-y-auto w-full lg:h-full">
-                {/* Background Glow */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-tronix-primary/10 rounded-full blur-[100px] pointer-events-none" />
-                
-                <motion.div
-                    initial={{ opacity: 0, x: -30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ type: 'spring', damping: 25, stiffness: 120 }}
-                    className="w-full max-w-md relative z-10 glass-card p-4 sm:p-6 rounded-2xl border border-white/10"
-                >
-                    <div className="text-center">
-                        <img src={logo} alt="Tronix365 Logo" width="48" height="48" loading="lazy" decoding="async" className="w-12 h-12 mx-auto mb-4 md:hidden" />
-                        <h2 className="text-3xl font-display font-bold text-white mb-2">
+            <div className="flex flex-col justify-center items-center px-4 sm:px-6 py-8 bg-paper overflow-y-auto w-full lg:h-full">
+                <div className="w-full max-w-md bg-stage border border-hairline rounded-xl p-6 sm:p-8">
+                    <div className="mb-6">
+                        <Link to="/" className="inline-flex items-center gap-2 mb-5 lg:hidden">
+                            <img src={logo} alt="Tronix365 Logo" width="32" height="32" className="w-8 h-8 object-contain" />
+                            <span className="font-display font-bold text-lg text-ink">Tronix365</span>
+                        </Link>
+                        <h1 className="text-2xl font-display font-bold text-ink tracking-[-0.02em]">
                             {otpStep === 2 ? 'Verify Email' : 'Create Account'}
-                        </h2>
-                        <p className="text-gray-400">
-                            {otpStep === 2 ? 'Verify email to activate your account' : 'Join the future of electronics'}
+                        </h1>
+                        <p className="text-ink-muted text-sm mt-1">
+                            {otpStep === 2 ? 'Enter the 6-digit code to activate your account' : 'Register to save addresses, track orders, and request B2B quotes'}
                         </p>
                     </div>
 
                     {otpStep === 2 ? (
-                        // OTP Verification Form
-                        <form onSubmit={handleVerifyOTP} className="space-y-4 mt-6">
-                            {/* Spam Folder Warning Alert */}
-                            <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-[11px] text-amber-300 text-center leading-relaxed font-medium">
-                                ⚠️ If you don't see the code, please check your **Spam / Junk** folder.
+                        <form onSubmit={handleVerifyOTP} className="space-y-5">
+                            <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 text-center">
+                                If you don&apos;t see the code, please check your <strong>Spam / Junk</strong> folder.
                             </div>
 
                             <div className="space-y-3">
-                                <div className="flex items-center justify-between ml-1">
-                                    <label className="text-xs font-medium text-gray-300">Enter 6-Digit OTP</label>
-                                    <button 
-                                        type="button" 
+                                <div className="flex items-center justify-between">
+                                    <label className="text-xs font-medium text-ink">6-Digit OTP</label>
+                                    <button
+                                        type="button"
                                         onClick={() => setOtpStep(1)}
-                                        className="text-xs text-tronix-primary hover:text-white flex items-center gap-1 transition-colors"
+                                        className="text-xs text-brand hover:underline flex items-center gap-1 cursor-pointer"
                                     >
                                         <ArrowLeft size={12} /> {formData.email}
                                     </button>
                                 </div>
-                                
-                                {/* 6-Digit box elements */}
+
                                 <div className="flex justify-between gap-1.5 sm:gap-2">
                                     {otp.map((data, index) => (
                                         <input
@@ -271,27 +263,26 @@ const Signup = () => {
                                             value={data}
                                             onChange={(e) => handleOtpChange(e.target, index)}
                                             onKeyDown={(e) => handleOtpKeyDown(e, index)}
-                                            className="w-9 h-11 xs:w-11 xs:h-12 sm:w-12 sm:h-12 text-center text-lg sm:text-xl font-bold bg-white/5 border border-white/10 rounded-lg sm:rounded-xl text-white focus:outline-none focus:border-tronix-primary transition-all"
+                                            className="w-10 h-12 sm:w-12 sm:h-12 text-center font-mono text-lg font-bold bg-paper border border-hairline rounded-lg text-ink focus:outline-none focus:border-brand focus:bg-stage transition-colors"
                                         />
                                     ))}
                                 </div>
-                                
-                                {/* Countdown Timers */}
-                                <div className="flex items-center justify-between text-xs text-gray-400 px-1">
-                                    <span>Expires in: <strong className={countdown < 30 ? "text-red-400 animate-pulse" : "text-white"}>{formatTime(countdown)}</strong></span>
-                                    <span>{countdown === 0 && <span className="text-red-400 font-semibold">OTP Expired</span>}</span>
+
+                                <div className="flex items-center justify-between text-xs text-ink-muted">
+                                    <span>Expires in: <strong className={`font-mono ${countdown < 30 ? 'text-red-600' : 'text-ink'}`}>{formatTime(countdown)}</strong></span>
+                                    {countdown === 0 && <span className="text-red-600 font-semibold">OTP Expired</span>}
                                 </div>
                             </div>
 
-                            <div className="space-y-3">
-                                <button 
+                            <div className="space-y-2.5">
+                                <button
                                     type="submit"
                                     disabled={isVerifyingOtp || countdown === 0}
-                                    className="w-full bg-tronix-primary text-white font-bold py-2.5 rounded-xl transition-all hover:scale-[1.02] shadow-lg hover:bg-violet-600 shadow-violet-500/20 disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center gap-2 text-sm"
+                                    className="w-full min-h-[44px] bg-brand hover:bg-brand-hover text-white font-semibold py-2.5 rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2 text-sm cursor-pointer"
                                 >
                                     {isVerifyingOtp ? (
                                         <>
-                                            <RefreshCw className="animate-spin" size={18} /> Verifying...
+                                            <RefreshCw className="animate-spin" size={16} /> Verifying...
                                         </>
                                     ) : (
                                         'Verify & Complete Signup'
@@ -302,11 +293,11 @@ const Signup = () => {
                                     type="button"
                                     disabled={resendCountdown > 0 || loading}
                                     onClick={handleResendOTP}
-                                    className="w-full bg-white/5 border border-white/10 text-white font-semibold py-2.5 rounded-xl transition-colors hover:bg-white/10 disabled:opacity-50 text-sm flex items-center justify-center gap-2"
+                                    className="w-full min-h-[44px] bg-paper border border-hairline text-ink font-medium py-2.5 rounded-lg transition-colors hover:border-ink/40 disabled:opacity-50 text-sm flex items-center justify-center gap-2 cursor-pointer"
                                 >
                                     {loading ? (
                                         <>
-                                            <RefreshCw className="animate-spin" size={16} /> Resending...
+                                            <RefreshCw className="animate-spin" size={15} /> Resending...
                                         </>
                                     ) : resendCountdown > 0 ? (
                                         `Resend OTP in ${resendCountdown}s`
@@ -317,82 +308,56 @@ const Signup = () => {
                             </div>
                         </form>
                     ) : (
-                        // Signup Form
-                        <form className="mt-6 space-y-3" onSubmit={handleSubmit}>
-                            <div className="space-y-2.5">
-                                <div className="relative group">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 group-focus-within:text-tronix-primary transition-colors">
-                                        <User size={18} />
-                                    </div>
+                        <form className="space-y-3.5" onSubmit={handleSubmit}>
+                            <div className="space-y-3">
+                                <div className="relative">
+                                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" size={16} />
                                     <input
                                         name="full_name"
                                         type="text"
                                         required
-                                        className="block w-full pl-10 pr-3 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-tronix-primary/50 focus:border-transparent transition-all placeholder:text-gray-600 text-sm"
+                                        className="block w-full min-h-[44px] pl-10 pr-3 py-2.5 bg-paper border border-hairline rounded-lg text-ink placeholder:text-ink-muted focus:outline-none focus:border-brand focus:bg-stage transition-colors text-sm"
                                         placeholder="Full Name"
                                         value={formData.full_name}
                                         onChange={handleChange}
                                     />
                                 </div>
 
-                                <div className="relative group">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 group-focus-within:text-tronix-primary transition-colors">
-                                        <Mail size={18} />
-                                    </div>
+                                <div className="relative">
+                                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" size={16} />
                                     <input
                                         name="email"
                                         type="email"
                                         required
-                                        className="block w-full pl-10 pr-3 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-tronix-primary/50 focus:border-transparent transition-all placeholder:text-gray-600 text-sm"
+                                        className="block w-full min-h-[44px] pl-10 pr-3 py-2.5 bg-paper border border-hairline rounded-lg text-ink placeholder:text-ink-muted focus:outline-none focus:border-brand focus:bg-stage transition-colors text-sm"
                                         placeholder="Email address"
                                         value={formData.email}
                                         onChange={handleChange}
                                     />
                                 </div>
 
-                                <div className="relative group">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 group-focus-within:text-tronix-primary transition-colors">
-                                        <Phone size={18} />
-                                    </div>
+                                <div className="relative">
+                                    <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" size={16} />
                                     <input
                                         name="phone"
                                         type="tel"
                                         inputMode="numeric"
                                         required
                                         maxLength={15}
-                                        className="block w-full pl-10 pr-3 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-tronix-primary/50 focus:border-transparent transition-all placeholder:text-gray-600 text-sm"
+                                        className="block w-full min-h-[44px] pl-10 pr-3 py-2.5 bg-paper border border-hairline rounded-lg text-ink font-mono placeholder:text-ink-muted placeholder:font-sans focus:outline-none focus:border-brand focus:bg-stage transition-colors text-sm"
                                         placeholder="Mobile Number (e.g. 9876543210)"
                                         value={formData.phone}
                                         onChange={handleChange}
                                     />
                                 </div>
 
-                                <div className="relative group">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 group-focus-within:text-tronix-primary transition-colors">
-                                        <Phone size={18} />
-                                    </div>
-                                    <input
-                                        name="phone"
-                                        type="tel"
-                                        inputMode="numeric"
-                                        maxLength={15}
-                                        required
-                                        className="block w-full pl-10 pr-3 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-tronix-primary/50 focus:border-transparent transition-all placeholder:text-gray-600 text-sm"
-                                        placeholder="Mobile Number (e.g. 9876543210)"
-                                        value={formData.phone}
-                                        onChange={handleChange}
-                                    />
-                                </div>
-
-                                <div className="relative group">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 group-focus-within:text-tronix-primary transition-colors">
-                                        <Lock size={18} />
-                                    </div>
+                                <div className="relative">
+                                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" size={16} />
                                     <input
                                         name="password"
-                                        type={showPassword ? "text" : "password"}
+                                        type={showPassword ? 'text' : 'password'}
                                         required
-                                        className="block w-full pl-10 pr-10 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-tronix-primary/50 focus:border-transparent transition-all placeholder:text-gray-600 text-sm"
+                                        className="block w-full min-h-[44px] pl-10 pr-10 py-2.5 bg-paper border border-hairline rounded-lg text-ink placeholder:text-ink-muted focus:outline-none focus:border-brand focus:bg-stage transition-colors text-sm"
                                         placeholder="Password"
                                         value={formData.password}
                                         onChange={handleChange}
@@ -400,21 +365,20 @@ const Signup = () => {
                                     <button
                                         type="button"
                                         onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors"
+                                        className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-ink-muted hover:text-ink transition-colors cursor-pointer"
+                                        aria-label={showPassword ? 'Hide password' : 'Show password'}
                                     >
-                                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                                     </button>
                                 </div>
 
-                                <div className="relative group">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 group-focus-within:text-tronix-primary transition-colors">
-                                        <Lock size={18} />
-                                    </div>
+                                <div className="relative">
+                                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" size={16} />
                                     <input
                                         name="confirmPassword"
-                                        type={showConfirmPassword ? "text" : "password"}
+                                        type={showConfirmPassword ? 'text' : 'password'}
                                         required
-                                        className="block w-full pl-10 pr-10 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-tronix-primary/50 focus:border-transparent transition-all placeholder:text-gray-600 text-sm"
+                                        className="block w-full min-h-[44px] pl-10 pr-10 py-2.5 bg-paper border border-hairline rounded-lg text-ink placeholder:text-ink-muted focus:outline-none focus:border-brand focus:bg-stage transition-colors text-sm"
                                         placeholder="Confirm Password"
                                         value={formData.confirmPassword}
                                         onChange={handleChange}
@@ -422,9 +386,10 @@ const Signup = () => {
                                     <button
                                         type="button"
                                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors"
+                                        className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-ink-muted hover:text-ink transition-colors cursor-pointer"
+                                        aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                                     >
-                                        {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                        {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                                     </button>
                                 </div>
                             </div>
@@ -432,100 +397,79 @@ const Signup = () => {
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="group w-full flex justify-center py-2.5 px-4 border border-transparent rounded-xl text-sm font-bold text-white bg-tronix-primary hover:bg-violet-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-tronix-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-violet-500/20"
+                                className="w-full min-h-[44px] flex items-center justify-center py-2.5 px-4 rounded-lg text-sm font-semibold text-white bg-brand hover:bg-brand-hover transition-colors disabled:opacity-50 cursor-pointer"
                             >
-                                {loading ? <RefreshCw className="animate-spin" size={18} /> : "Create Account"}
+                                {loading ? <RefreshCw className="animate-spin" size={16} /> : 'Create Account'}
                             </button>
 
-                            <div className="relative my-3">
+                            <div className="relative my-4">
                                 <div className="absolute inset-0 flex items-center">
-                                    <div className="w-full border-t border-white/5"></div>
+                                    <div className="w-full border-t border-hairline"></div>
                                 </div>
-                                <div className="relative flex justify-center text-xs uppercase tracking-widest">
-                                    <span className="bg-tronix-card px-4 text-gray-500 font-bold text-[10px]">Fast Registration</span>
+                                <div className="relative flex justify-center text-[10px] uppercase tracking-widest">
+                                    <span className="bg-stage px-3 text-ink-muted font-mono font-bold">Or</span>
                                 </div>
                             </div>
 
                             <div className="flex flex-col items-center gap-2">
-                                <div className="w-full max-w-[280px] hover:scale-[1.02] transition-transform">
-                                    <GoogleLogin
-                                        onSuccess={handleGoogleSuccess}
-                                        onError={() => toast.error('Google Sign Up Failed')}
-                                        theme="filled_black"
-                                        shape="pill"
-                                        text="signup_with"
-                                        width="280"
-                                    />
-                                </div>
+                                <GoogleLogin
+                                    onSuccess={handleGoogleSuccess}
+                                    onError={() => toast.error('Google Sign Up Failed')}
+                                    theme="outline"
+                                    shape="rectangular"
+                                    text="signup_with"
+                                    width="280"
+                                />
                             </div>
 
-                            <div className="text-center mt-2">
-                                <Link to={`/login${location.search}`} className="font-medium text-tronix-primary hover:text-white transition-colors text-sm">
+                            <div className="text-center pt-1">
+                                <Link to={`/login${location.search}`} className="text-xs font-medium text-brand hover:underline">
                                     Already have an account? Sign in
                                 </Link>
                             </div>
                         </form>
                     )}
-                </motion.div>
+                </div>
             </div>
 
-            {/* RIGHT COLUMN: HERO PANEL */}
-            <div className="hidden lg:flex flex-col justify-between p-8 lg:p-12 bg-gradient-to-br from-slate-950 via-slate-900 to-violet-950 border-l border-white/5 relative overflow-y-auto lg:h-full">
-                {/* Visual accents */}
-                <div className="absolute top-0 left-0 w-full h-full bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_24px] pointer-events-none" />
-                <div className="absolute -top-40 -right-40 w-96 h-96 bg-tronix-primary/20 rounded-full blur-[100px]" />
-                <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-violet-500/10 rounded-full blur-[100px]" />
-                
-                <div className="flex items-center gap-3 relative z-10">
-                    <img src={logo} alt="Tronix365 Logo" width="40" height="40" loading="lazy" decoding="async" className="w-10 h-10 object-contain" />
-                    <span className="font-display font-bold text-xl text-white tracking-wider uppercase">Tronix<span className="text-tronix-primary">365</span></span>
-                </div>
+            {/* RIGHT COLUMN: OBSIDIAN BRAND PANEL */}
+            <div className="hidden lg:flex flex-col justify-between p-10 lg:p-14 bg-obsidian text-white border-l border-hairline-dark lg:h-full">
+                <Link to="/" className="inline-flex items-center gap-2.5 w-fit">
+                    <img src={logo} alt="Tronix365 Logo" width="36" height="36" loading="lazy" decoding="async" className="w-9 h-9 object-contain" />
+                    <span className="font-display font-bold text-xl text-white tracking-[-0.02em]">
+                        Tronix<span className="text-slate-400 font-medium">365</span>
+                    </span>
+                </Link>
 
-                <div className="my-auto relative z-10 max-w-lg space-y-6 py-8">
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8 }}
-                    >
-                        <span className="px-3 py-1 text-xs font-semibold uppercase tracking-wider text-tronix-primary bg-tronix-primary/10 rounded-full border border-tronix-primary/20 inline-block mb-4">
-                            Join the Ecosystem
-                        </span>
-                        <h2 className="text-4xl font-display font-bold text-white leading-tight">
-                            Start Building Your <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-indigo-300">IoT Vision Today</span>
+                <div className="my-auto max-w-md space-y-8">
+                    <div>
+                        <h2 className="text-3xl xl:text-4xl font-display font-bold text-white leading-tight tracking-[-0.025em]">
+                            Start building with verified hardware.
                         </h2>
-                        <p className="text-gray-400 mt-4 text-sm leading-relaxed">
-                            Create an account to gain access to premium developer tools, customizable component lists, order history, and instant order tracking notifications. Only high-grade microcontroller modules.
+                        <p className="text-slate-400 mt-4 text-sm leading-relaxed">
+                            Create an account for saved component wishlists, fast checkout, GST tax invoices, and direct factory sourcing.
                         </p>
-                    </motion.div>
+                    </div>
 
-                    <div className="grid grid-cols-1 gap-4 mt-8">
+                    <div className="border-t border-hairline-dark">
                         {[
-                            { title: "Personalized Catalog", desc: "Save components to lists and receive notifications when stock is updated." },
-                            { title: "Secure Checkout", desc: "Fully protected transactions using advanced encryption standards." },
-                            { title: "24/7 Builder Support", desc: "Expert technical documentation and community forums." }
-                        ].map((feat, idx) => (
-                            <motion.div 
-                                key={idx}
-                                initial={{ opacity: 0, x: 20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ duration: 0.5, delay: idx * 0.2 + 0.4 }}
-                                className="flex items-start gap-4 p-4 rounded-xl bg-white/5 border border-white/10 hover:border-tronix-primary/30 transition-all hover:bg-white/10 group"
-                            >
-                                <div className="w-8 h-8 rounded-lg bg-tronix-primary/15 border border-tronix-primary/20 flex items-center justify-center text-tronix-primary font-bold text-sm shrink-0 group-hover:scale-110 transition-transform">
-                                    0{idx+1}
-                                </div>
+                            { code: '01', title: 'Synced Cart & Wishlist', desc: 'Keep your BOM and component lists synced across devices.' },
+                            { code: '02', title: 'Encrypted PayU Checkout', desc: 'Pay securely via UPI, Cards, or NetBanking with instant confirmation.' },
+                            { code: '03', title: 'GST & B2B Ready', desc: 'Save GSTIN details once for automated tax invoicing.' },
+                        ].map((feat) => (
+                            <div key={feat.code} className="py-4 border-b border-hairline-dark flex items-baseline gap-4">
+                                <span className="font-mono text-xs text-slate-500 shrink-0">{feat.code}</span>
                                 <div>
-                                    <h4 className="font-semibold text-white text-sm group-hover:text-tronix-primary transition-colors">{feat.title}</h4>
-                                    <p className="text-xs text-gray-400 mt-1">{feat.desc}</p>
+                                    <h3 className="font-display font-medium text-white text-sm">{feat.title}</h3>
+                                    <p className="text-xs text-slate-400 mt-0.5">{feat.desc}</p>
                                 </div>
-                            </motion.div>
+                            </div>
                         ))}
                     </div>
                 </div>
 
-                <div className="relative z-10 text-xs text-gray-500">
-                    © {new Date().getFullYear()} Tronix365 Enterprise. All hardware rights reserved.
+                <div className="text-xs text-slate-500">
+                    © {new Date().getFullYear()} Tronix365. All rights reserved.
                 </div>
             </div>
         </div>

@@ -1,25 +1,19 @@
 import React from 'react';
-import Skeleton from '../common/Skeleton';
 
 const ProductCardSkeleton = () => {
     return (
-        <div className="bg-tronix-card border border-white/5 rounded-2xl overflow-hidden h-full flex flex-col p-4 space-y-4">
-            {/* Image Placeholder */}
-            <Skeleton className="h-48 w-full" />
-            
-            {/* Category Placeholder */}
-            <Skeleton variant="text" className="w-1/3" />
-            
-            {/* Title Placeholder */}
-            <div className="space-y-2">
-                <Skeleton variant="text" className="w-full" />
-                <Skeleton variant="text" className="w-1/2" />
-            </div>
-            
-            {/* Bottom Section Placeholder */}
-            <div className="mt-auto flex justify-between items-center pt-4">
-                <Skeleton variant="rect" className="h-8 w-20" />
-                <Skeleton variant="circle" className="h-8 w-8" />
+        <div className="bg-stage border border-hairline rounded-xl overflow-hidden h-full flex flex-col">
+            <div className="aspect-[4/3] w-full bg-paper animate-pulse border-b border-hairline" />
+            <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
+                <div className="space-y-2.5">
+                    <div className="h-3 w-1/3 bg-paper rounded animate-pulse" />
+                    <div className="h-4 w-full bg-paper rounded animate-pulse" />
+                    <div className="h-4 w-2/3 bg-paper rounded animate-pulse" />
+                </div>
+                <div className="space-y-3 pt-2">
+                    <div className="h-5 w-20 bg-paper rounded animate-pulse" />
+                    <div className="h-10 w-full bg-paper rounded-lg animate-pulse" />
+                </div>
             </div>
         </div>
     );

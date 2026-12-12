@@ -109,10 +109,10 @@ const ProductImageGallery = ({ product }) => {
                                 type="button"
                                 onMouseEnter={() => setActiveIndex(idx)}
                                 onClick={() => setActiveIndex(idx)}
-                                className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white p-1.5 flex items-center justify-center transition-all duration-200 border-2 overflow-hidden flex-shrink-0 cursor-pointer ${
+                                className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-stage p-1.5 flex items-center justify-center transition-colors duration-150 border overflow-hidden flex-shrink-0 cursor-pointer ${
                                     isActive
-                                        ? 'border-violet-500 shadow-lg shadow-violet-500/25 ring-2 ring-violet-500/20 scale-[1.03]'
-                                        : 'border-white/10 hover:border-violet-400/50 opacity-70 hover:opacity-100 hover:scale-[1.02]'
+                                        ? 'border-brand ring-1 ring-brand'
+                                        : 'border-hairline hover:border-ink/40 opacity-75 hover:opacity-100'
                                 }`}
                                 aria-label={`View product image ${idx + 1}`}
                             >
@@ -122,9 +122,6 @@ const ProductImageGallery = ({ product }) => {
                                     className="w-full h-full object-contain mix-blend-multiply"
                                     loading="lazy"
                                 />
-                                {isActive && (
-                                    <div className="absolute inset-0 bg-violet-600/5 pointer-events-none" />
-                                )}
                             </button>
                         );
                     })}
@@ -141,7 +138,7 @@ const ProductImageGallery = ({ product }) => {
                     onTouchStart={handleTouchStart}
                     onTouchMove={handleTouchMove}
                     onTouchEnd={handleTouchEnd}
-                    className="relative w-full bg-white rounded-3xl p-4 sm:p-8 flex items-center justify-center h-[290px] xs:h-[350px] sm:h-[450px] lg:h-[500px] shadow-2xl shadow-violet-500/10 border border-white/20 overflow-hidden cursor-crosshair group"
+                    className="relative w-full bg-stage rounded-xl p-4 sm:p-8 flex items-center justify-center h-[290px] xs:h-[350px] sm:h-[450px] lg:h-[500px] border border-hairline overflow-hidden cursor-crosshair group"
                 >
                     {/* Active Image with smooth cross-fade */}
                     <AnimatePresence mode="wait">
@@ -174,18 +171,18 @@ const ProductImageGallery = ({ product }) => {
 
                     {/* Lens Zoom Badge Indicator (Desktop on Hover) */}
                     {isHovering && (
-                        <div className="hidden lg:flex absolute bottom-3 left-3 bg-black/75 backdrop-blur-md text-white text-[11px] font-medium px-2.5 py-1 rounded-full items-center gap-1.5 shadow-md pointer-events-none z-10 border border-white/10">
-                            <ZoomIn size={12} className="text-violet-400" />
-                            <span>2.1x Lens Zoom Active</span>
+                        <div className="hidden lg:flex absolute bottom-3 left-3 bg-obsidian text-white font-mono text-[11px] px-2.5 py-1 rounded-md items-center gap-1.5 pointer-events-none z-10 border border-hairline-dark">
+                            <ZoomIn size={12} className="text-slate-300" />
+                            <span>2.1x Zoom</span>
                         </div>
                     )}
 
                     {/* Image Counter Badge */}
                     {hasMultiple && (
-                        <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-xs font-semibold px-2.5 py-1 rounded-full border border-white/15 z-10 flex items-center gap-1 shadow-sm">
-                            <span className="text-violet-300">{activeIndex + 1}</span>
-                            <span className="text-gray-400">/</span>
-                            <span>{displayImages.length}</span>
+                        <div className="font-mono absolute top-3 left-3 bg-obsidian text-white text-xs font-semibold px-2.5 py-1 rounded-md border border-hairline-dark z-10 flex items-center gap-1">
+                            <span>{activeIndex + 1}</span>
+                            <span className="text-slate-400">/</span>
+                            <span className="text-slate-300">{displayImages.length}</span>
                         </div>
                     )}
 
@@ -196,11 +193,11 @@ const ProductImageGallery = ({ product }) => {
                             setLightboxOpen(true);
                             setLightboxZoom(1);
                         }}
-                        className="absolute top-3 right-3 p-2.5 rounded-full bg-black/60 hover:bg-violet-600 text-white backdrop-blur-md border border-white/15 transition-all duration-200 z-10 shadow-md hover:scale-110 cursor-pointer"
+                        className="absolute top-3 right-3 w-9 h-9 rounded-lg bg-paper hover:bg-ink text-ink hover:text-white border border-hairline flex items-center justify-center transition-colors z-10 cursor-pointer"
                         title="Click to view full screen high resolution"
                         aria-label="Enlarge product image"
                     >
-                        <Maximize2 size={16} />
+                        <Maximize2 size={15} />
                     </button>
 
                     {/* Desktop / Tablet Hover Navigation Arrows */}

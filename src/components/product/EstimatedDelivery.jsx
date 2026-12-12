@@ -91,11 +91,11 @@ const EstimatedDelivery = () => {
     const isBefore2PM = currentHour < 14;
 
     return (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-4 my-6">
+        <div className="rounded-xl border border-hairline bg-stage p-4 sm:p-5 space-y-4 my-6">
             {/* Header and Input Form */}
             <div className="space-y-3">
-                <div className="flex items-center gap-2 text-white font-bold text-sm sm:text-base">
-                    <MapPin className="text-red-400" size={18} />
+                <div className="flex items-center gap-2 text-ink font-display font-semibold text-sm sm:text-base">
+                    <MapPin className="text-brand" size={17} />
                     <span>Check estimated delivery</span>
                 </div>
 
@@ -117,20 +117,20 @@ const EstimatedDelivery = () => {
                                 if (error) setError('');
                             }}
                             placeholder="Enter 6-digit Pincode"
-                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-tronix-primary transition-all font-mono"
+                            className="w-full min-h-[40px] bg-paper border border-hairline rounded-lg px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-brand focus:bg-stage transition-colors font-mono"
                         />
                     </div>
                     <button
                         type="submit"
                         disabled={loading || inputPincode.length !== 6}
-                        className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:bg-gray-800 disabled:text-gray-500 text-white font-bold text-sm transition-all flex items-center justify-center min-w-[80px]"
+                        className="px-5 py-2 min-h-[40px] rounded-lg bg-ink hover:bg-brand disabled:bg-slate-200 disabled:text-slate-400 text-white font-medium text-sm transition-colors flex items-center justify-center min-w-[80px] cursor-pointer"
                     >
                         {loading ? <Loader2 size={16} className="animate-spin" /> : 'Check'}
                     </button>
                 </form>
 
                 {error && (
-                    <div className="flex items-center gap-1.5 text-xs text-red-400">
+                    <div className="flex items-center gap-1.5 text-xs text-red-600">
                         <AlertCircle size={14} />
                         <span>{error}</span>
                     </div>
@@ -139,38 +139,35 @@ const EstimatedDelivery = () => {
 
             {/* Results Block */}
             {hasChecked && !loading && (
-                <div className="space-y-3 pt-2 border-t border-white/5 text-xs sm:text-sm">
-                    {/* Destination location */}
-                    <div className="flex items-center gap-2 text-gray-300 font-medium">
-                        <Package className="text-amber-400 shrink-0" size={16} />
-                        <span>Delivering to <strong className="text-white">{location}</strong></span>
+                <div className="space-y-3 pt-3 border-t border-hairline text-xs sm:text-sm">
+                    <div className="flex items-center gap-2 text-ink-muted font-medium">
+                        <Package className="text-ink shrink-0" size={15} />
+                        <span>Delivering to <strong className="text-ink">{location}</strong></span>
                     </div>
 
-                    {/* BlueDart Air / Express Option */}
-                    <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 space-y-0.5">
-                        <div className="flex items-center gap-2 font-bold text-white text-xs sm:text-sm">
-                            <Plane className="text-emerald-400 shrink-0" size={16} />
+                    <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-0.5">
+                        <div className="flex items-center gap-2 font-semibold text-emerald-950 text-xs sm:text-sm">
+                            <Plane className="text-emerald-700 shrink-0" size={15} />
                             <span>Estimated Delivery by {airDate}</span>
                         </div>
-                        <p className="text-[11px] sm:text-xs text-emerald-300/80 pl-6">
+                        <p className="text-[11px] sm:text-xs text-emerald-800 pl-6">
                             Delivery via BlueDart Air / Express Dispatch
                         </p>
                     </div>
 
-                    {/* Standard Shipping */}
-                    <div className="flex items-center gap-2 text-gray-400 pl-1">
-                        <Truck className="text-amber-500 shrink-0" size={16} />
-                        <span>Or by <strong className="text-gray-200">{surfaceDate}</strong> - Standard Shipping</span>
+                    <div className="flex items-center gap-2 text-ink-muted pl-1">
+                        <Truck className="text-ink-muted shrink-0" size={15} />
+                        <span>Or by <strong className="text-ink">{surfaceDate}</strong> — Standard Shipping</span>
                     </div>
-                    {/* Pune Next Day Delivery Highlight */}
+
                     {isPune && (
-                        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-1">
-                            <div className="flex items-center gap-2 text-amber-300 font-extrabold text-xs sm:text-sm">
-                                <Zap className="text-amber-400 shrink-0" size={16} />
+                        <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 space-y-1">
+                            <div className="flex items-center gap-2 text-amber-950 font-semibold text-xs sm:text-sm">
+                                <Zap className="text-amber-600 shrink-0" size={15} />
                                 <span>Next Day Delivery in Pune</span>
                             </div>
-                            <p className="text-[11px] sm:text-xs text-amber-200/90 pl-6 leading-relaxed">
-                                Order today and get guaranteed next day delivery between 10:00 AM and 6:00 PM with express local dispatch.
+                            <p className="text-[11px] sm:text-xs text-amber-900 pl-6 leading-relaxed">
+                                Order today and get next day delivery between 10:00 AM and 6:00 PM with express local dispatch.
                             </p>
                         </div>
                     )}

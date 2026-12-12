@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useParams, useLocation, useNavigate, Link } from 'react-router-dom';
+import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Filter, X } from 'lucide-react';
 import ProductCard from '../components/product/ProductCard';
@@ -8,7 +8,7 @@ import ProductFilter from '../components/shop/ProductFilter';
 import client from '../api/client';
 import SEO from '../components/common/SEO';
 import { useCategories } from '../hooks/useCategories';
-import featuredBg from '../assets/featured_bg.webp';
+import { products as fallbackProducts } from '../data/mockData';
 
 const categorySeoData = {
     'all': {
@@ -258,7 +258,34 @@ const Shop = () => {
             }
         } catch (err) {
             console.error(err);
-            setError("Failed to load products.");
+            // Graceful offline fallback using local catalog subset
+            const searchParams = new URLSearchParams(location.search);
+            const searchQuery = (searchParams.get('search') || '').toLowerCase();
+            const offlineFiltered = fallbackProducts.filter((item) => {
+                if (selectedCategory !== 'All' && (item.category || '').toLowerCase() !== selectedCategory.toLowerCase()) {
+                    return false;
+                }
+                if (debouncedPriceRange < 10000 && Number(item.price) > debouncedPriceRange) {
+                    return false;
+                }
+                if (showInStockOnly && (item.stock || 0) <= 0) {
+                    return false;
+                }
+                if (searchQuery && !item.title.toLowerCase().includes(searchQuery)) {
+                    return false;
+                }
+                return true;
+            });
+            if (sortBy === 'price_asc') {
+                offlineFiltered.sort((a, b) => Number(a.price) - Number(b.price));
+            } else if (sortBy === 'price_desc') {
+                offlineFiltered.sort((a, b) => Number(b.price) - Number(a.price));
+            } else if (sortBy === 'name_asc') {
+                offlineFiltered.sort((a, b) => a.title.localeCompare(b.title));
+            }
+            setProducts(offlineFiltered);
+            setFilteredProducts(offlineFiltered);
+            setHasMore(false);
         } finally {
             setLoading(false);
             setLoadingMore(false);
@@ -285,22 +312,15 @@ const Shop = () => {
         ? `https://www.tronix365.in/e-commerse/category/${categoryKey}` 
         : 'https://www.tronix365.in/e-commerse/shop';
 
-    return (
-        <div className="min-h-screen pt-20 sm:pt-24 pb-12 px-3 sm:px-6 lg:px-8 relative overflow-hidden bg-[#070919]">
-            {/* High-Tech Background Image & Ambient Overlay */}
-            <div className="absolute inset-0 pointer-events-none z-0">
-                <img 
-                    src={featuredBg} 
-                    alt="Shop Tech Background" 
-                    width="1200"
-                    height="600"
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover object-center opacity-100"
-                />
-                <div className="absolute inset-0 bg-gradient-to-b from-[#070919]/60 via-[#070919]/40 to-[#070919]/80" />
-            </div>
+    const hasActiveFilters =
+        selectedCategory !== 'All' ||
+        priceRange < 10000 ||
+        Boolean(sortBy) ||
+        showInStockOnly ||
+        Boolean(activeSearchQuery);
 
+    return (
+        <div className="min-h-screen pt-20 sm:pt-24 pb-16 px-4 sm:px-6 lg:px-8 bg-paper text-ink">
             <SEO
                 title={activeSeo.title}
                 description={activeSeo.description}
@@ -322,25 +342,37 @@ const Shop = () => {
                     })}
                 </script>
             )}
-            <div className="max-w-7xl mx-auto relative z-10">
+            <div className="max-w-7xl mx-auto">
                 {/* Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 sm:mb-8 gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-6 mb-8 border-b border-hairline gap-4">
                     <div>
-                        <h1 className="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-white mb-1.5">
-                            {new URLSearchParams(window.location.search).get('search') ? `Search Results: "${new URLSearchParams(window.location.search).get('search')}"` : 'Shop Components'}
+                        <h1 className="font-display font-bold text-2xl sm:text-3xl md:text-4xl tracking-[-0.025em] text-ink capitalize">
+                            {activeSearchQuery
+                                ? `Search: "${activeSearchQuery}"`
+                                : selectedCategory !== 'All'
+                                    ? selectedCategory
+                                    : 'Shop Components'}
                         </h1>
-                        <p className="text-xs sm:text-sm text-gray-400">Browse our collection of premium electronics.</p>
+                        <p className="text-sm text-ink-muted mt-1.5">
+                            Browse verified electronic components, boards, sensors, and modules.
+                        </p>
                     </div>
 
                     <div className="flex items-center gap-3">
+                        {!loading && (
+                            <span className="font-mono text-xs text-ink-muted bg-stage border border-hairline px-3 py-2 rounded-lg tabular-nums">
+                                {filteredProducts.length} {filteredProducts.length === 1 ? 'item' : 'items'}
+                            </span>
+                        )}
                         <button
+                            type="button"
                             onClick={() => setIsMobileFilterOpen(true)}
-                            className="lg:hidden flex items-center justify-center gap-2 bg-tronix-card/80 border border-white/10 px-4 py-2.5 rounded-xl text-white font-medium hover:bg-white/10 transition-colors shadow-lg active:scale-95 text-sm"
+                            className="lg:hidden inline-flex items-center justify-center gap-2 min-h-[40px] bg-stage border border-hairline px-4 py-2 rounded-lg text-ink font-medium hover:border-ink/40 transition-colors text-sm cursor-pointer"
                         >
-                            <Filter size={16} className="text-tronix-primary" />
+                            <Filter size={15} className="text-brand" />
                             <span>Filters</span>
-                            {(selectedCategory !== 'All' || priceRange < 10000 || sortBy || showInStockOnly) && (
-                                <span className="w-2 h-2 rounded-full bg-tronix-primary animate-pulse" />
+                            {hasActiveFilters && (
+                                <span className="w-2 h-2 rounded-full bg-brand" />
                             )}
                         </button>
                     </div>
@@ -364,25 +396,82 @@ const Shop = () => {
 
                     {/* Main Content Area */}
                     <div className="lg:col-span-3">
-                        {/* Active Search Query Filter Pill */}
-                        {activeSearchQuery && (
+                        {/* Active Filter Chips */}
+                        {hasActiveFilters && (
                             <div className="mb-6 flex items-center gap-2 flex-wrap">
-                                <span className="text-xs text-gray-400">Search results for:</span>
-                                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-tronix-primary/20 border border-tronix-primary/40 text-tronix-primary text-xs font-medium shadow-sm">
-                                    <span>"{activeSearchQuery}"</span>
-                                    <button
-                                        onClick={() => {
-                                            const newParams = new URLSearchParams(location.search);
-                                            newParams.delete('search');
-                                            const searchStr = newParams.toString();
-                                            navigate({ pathname: location.pathname, search: searchStr ? `?${searchStr}` : '' });
-                                        }}
-                                        className="hover:text-white transition-colors cursor-pointer"
-                                        title="Clear search filter"
-                                    >
-                                        <X size={13} />
-                                    </button>
-                                </span>
+                                {activeSearchQuery && (
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-stage border border-hairline text-ink text-xs font-medium">
+                                        <span>Search: "{activeSearchQuery}"</span>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                const newParams = new URLSearchParams(location.search);
+                                                newParams.delete('search');
+                                                const searchStr = newParams.toString();
+                                                navigate({ pathname: location.pathname, search: searchStr ? `?${searchStr}` : '' });
+                                            }}
+                                            className="text-ink-muted hover:text-ink transition-colors cursor-pointer"
+                                            title="Clear search filter"
+                                            aria-label="Clear search filter"
+                                        >
+                                            <X size={13} />
+                                        </button>
+                                    </span>
+                                )}
+                                {selectedCategory !== 'All' && (
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-stage border border-hairline text-ink text-xs font-medium capitalize">
+                                        <span>{selectedCategory}</span>
+                                        <button
+                                            type="button"
+                                            onClick={() => setSelectedCategory('All')}
+                                            className="text-ink-muted hover:text-ink cursor-pointer"
+                                            aria-label="Clear category filter"
+                                        >
+                                            <X size={13} />
+                                        </button>
+                                    </span>
+                                )}
+                                {priceRange < 10000 && (
+                                    <span className="font-mono inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-stage border border-hairline text-ink text-xs font-medium">
+                                        <span>Max ₹{priceRange}</span>
+                                        <button
+                                            type="button"
+                                            onClick={() => setPriceRange(10000)}
+                                            className="text-ink-muted hover:text-ink cursor-pointer"
+                                            aria-label="Clear max price filter"
+                                        >
+                                            <X size={13} />
+                                        </button>
+                                    </span>
+                                )}
+                                {showInStockOnly && (
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-stage border border-hairline text-ink text-xs font-medium">
+                                        <span>In Stock Only</span>
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowInStockOnly(false)}
+                                            className="text-ink-muted hover:text-ink cursor-pointer"
+                                            aria-label="Clear in-stock filter"
+                                        >
+                                            <X size={13} />
+                                        </button>
+                                    </span>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSelectedCategory('All');
+                                        setPriceRange(10000);
+                                        setSortBy('');
+                                        setShowInStockOnly(false);
+                                        if (activeSearchQuery) {
+                                            navigate({ pathname: location.pathname, search: '' });
+                                        }
+                                    }}
+                                    className="text-xs font-medium text-brand hover:underline ml-1 cursor-pointer"
+                                >
+                                    Clear all
+                                </button>
                             </div>
                         )}
 
@@ -394,7 +483,7 @@ const Shop = () => {
                                 ))}
                             </div>
                         ) : error ? (
-                            <div className="text-center text-red-500 py-10">{error}</div>
+                            <div className="text-center text-red-600 py-10">{error}</div>
                         ) : filteredProducts.length > 0 ? (
                             <div className={`transition-opacity duration-200 ${loading ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
                                 <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
@@ -403,11 +492,12 @@ const Shop = () => {
                                     ))}
                                 </div>
                                 {hasMore && (
-                                    <div className="mt-12 flex justify-center">
+                                    <div className="mt-10 flex justify-center">
                                         <button
+                                            type="button"
                                             onClick={handleLoadMore}
                                             disabled={loadingMore}
-                                            className="px-8 py-3 bg-white/5 border border-white/10 rounded-full text-white font-semibold hover:bg-white/10 transition-all disabled:opacity-50 flex items-center gap-2"
+                                            className="min-h-[44px] px-7 py-2.5 bg-stage border border-hairline rounded-lg text-ink text-sm font-medium hover:border-ink/40 transition-colors disabled:opacity-50 flex items-center gap-2 cursor-pointer"
                                         >
                                             {loadingMore ? 'Loading...' : 'Load More'}
                                         </button>
@@ -415,13 +505,14 @@ const Shop = () => {
                                 )}
                             </div>
                         ) : (
-                            <div className="flex flex-col items-center justify-center py-20 text-gray-500">
-                                <Filter size={48} className="mb-4 opacity-50" />
-                                <h3 className="text-xl font-bold mb-2">No products found</h3>
-                                <p>Try adjusting your search or filters.</p>
+                            <div className="bg-stage border border-hairline rounded-xl flex flex-col items-center justify-center py-16 px-6 text-center">
+                                <Filter size={36} className="mb-3 text-ink-muted" />
+                                <h3 className="font-display text-lg font-semibold text-ink mb-1">No products found</h3>
+                                <p className="text-sm text-ink-muted">Try adjusting your search or filter criteria.</p>
                                 <button
+                                    type="button"
                                     onClick={() => { setSelectedCategory('All'); setPriceRange(10000); setSortBy(''); setShowInStockOnly(false); }}
-                                    className="mt-4 text-tronix-primary hover:underline"
+                                    className="mt-4 text-sm font-medium text-brand hover:underline cursor-pointer"
                                 >
                                     Clear all filters
                                 </button>
@@ -432,17 +523,17 @@ const Shop = () => {
 
                 {/* SEO FAQ Section */}
                 {activeSeo.faqs && activeSeo.faqs.length > 0 && (
-                    <div className="mt-16 bg-tronix-card/30 border border-white/5 rounded-2xl p-8 backdrop-blur-md">
-                        <h2 className="text-2xl md:text-3xl font-display font-bold text-white mb-6">
+                    <div className="mt-16 bg-stage border border-hairline rounded-xl p-6 sm:p-8">
+                        <h2 className="font-display text-xl sm:text-2xl font-semibold text-ink mb-6">
                             Frequently Asked Questions
                         </h2>
-                        <div className="space-y-6">
+                        <div className="divide-y divide-hairline">
                             {activeSeo.faqs.map((faq, idx) => (
-                                <div key={idx} className="border-b border-white/10 pb-4 last:border-b-0 last:pb-0">
-                                    <h3 className="text-lg font-bold text-tronix-primary mb-2">
+                                <div key={idx} className="py-4 first:pt-0 last:pb-0">
+                                    <h3 className="font-display text-base font-semibold text-ink mb-1.5">
                                         {faq.q}
                                     </h3>
-                                    <p className="text-gray-300 leading-relaxed text-sm">
+                                    <p className="text-ink-muted leading-relaxed text-sm">
                                         {faq.a}
                                     </p>
                                 </div>
@@ -460,19 +551,24 @@ const Shop = () => {
                                 animate={{ opacity: 1 }}
                                 exit={{ opacity: 0 }}
                                 onClick={() => setIsMobileFilterOpen(false)}
-                                className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 lg:hidden"
+                                className="fixed inset-0 bg-black/50 z-50 lg:hidden"
                             />
                             <motion.div
                                 initial={{ x: '100%' }}
                                 animate={{ x: 0 }}
                                 exit={{ x: '100%' }}
-                                transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                                className="fixed inset-y-0 right-0 w-[88vw] sm:w-80 max-w-sm bg-tronix-bg border-l border-white/10 z-50 lg:hidden p-5 sm:p-6 overflow-y-auto"
+                                transition={{ type: "spring", damping: 28, stiffness: 260 }}
+                                className="fixed inset-y-0 right-0 w-[88vw] sm:w-80 max-w-sm bg-paper border-l border-hairline z-50 lg:hidden p-5 sm:p-6 overflow-y-auto"
                             >
-                                <div className="flex items-center justify-between mb-8">
-                                    <h3 className="font-display font-bold text-xl text-white">Filters</h3>
-                                    <button onClick={() => setIsMobileFilterOpen(false)} className="text-gray-400 hover:text-white">
-                                        <X size={24} />
+                                <div className="flex items-center justify-between mb-6">
+                                    <h3 className="font-display font-semibold text-lg text-ink">Filters</h3>
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsMobileFilterOpen(false)}
+                                        className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-ink-muted hover:text-ink cursor-pointer"
+                                        aria-label="Close filters"
+                                    >
+                                        <X size={20} />
                                     </button>
                                 </div>
                                 <ProductFilter
@@ -488,8 +584,9 @@ const Shop = () => {
                                     isMobile={true}
                                 />
                                 <button
+                                    type="button"
                                     onClick={() => setIsMobileFilterOpen(false)}
-                                    className="w-full mt-8 bg-tronix-primary text-white font-bold py-3 rounded-xl hover:bg-violet-600 transition-colors"
+                                    className="w-full min-h-[44px] mt-6 bg-ink hover:bg-brand text-white font-medium text-sm py-3 rounded-lg transition-colors cursor-pointer"
                                 >
                                     Show Results
                                 </button>

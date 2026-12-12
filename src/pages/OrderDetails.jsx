@@ -34,11 +34,11 @@ const OrderDetails = () => {
     }, [id, navigate]);
 
     if (loading) {
-        return <div className="min-h-screen pt-24 text-center text-white">Loading order details...</div>;
+        return <div className="min-h-screen pt-24 text-center text-ink-muted bg-paper">Loading order details...</div>;
     }
 
     if (!order) {
-        return <div className="min-h-screen pt-24 text-center text-white">Order not found.</div>;
+        return <div className="min-h-screen pt-24 text-center text-ink-muted bg-paper">Order not found.</div>;
     }
 
     const formattedStatus = 
@@ -51,46 +51,41 @@ const OrderDetails = () => {
         order.status ? order.status.replace(/_/g, ' ').toUpperCase() : 'PENDING';
 
     const statusBadgeStyle = 
-        order.status === 'payment_bounced' ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' :
-        order.status === 'payment_cancelled' ? 'bg-rose-500/20 text-rose-300 border-rose-500/30' :
-        order.status === 'payment_failed' ? 'bg-red-500/20 text-red-400 border-red-500/30' :
-        order.status === 'payment_received' || order.status === 'confirmed' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' :
-        order.status === 'pending' ? 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30' :
-        'bg-violet-500/20 text-violet-300 border-violet-500/30';
+        order.status === 'payment_bounced' || order.status === 'pending' ? 'bg-amber-50 text-amber-800 border-amber-200' :
+        order.status === 'payment_cancelled' ? 'bg-rose-50 text-rose-800 border-rose-200' :
+        order.status === 'payment_failed' ? 'bg-red-50 text-red-700 border-red-200' :
+        order.status === 'payment_received' || order.status === 'confirmed' || order.status === 'delivered' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' :
+        'bg-paper text-ink border-hairline';
 
     return (
-        <div className="min-h-screen pt-24 pb-12 px-4 sm:px-6 lg:px-8 bg-tronix-bg">
+        <div className="min-h-screen pt-20 sm:pt-24 pb-16 px-4 sm:px-6 lg:px-8 bg-paper text-ink">
             <div className="max-w-5xl mx-auto">
                 {/* Back Navigation */}
                 <button
+                    type="button"
                     onClick={() => navigate('/dashboard')}
-                    className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink mb-6 transition-colors cursor-pointer"
                 >
-                    <ChevronLeft size={20} /> Back to Dashboard
+                    <ChevronLeft size={18} /> Back to Dashboard
                 </button>
 
-                <div className="bg-tronix-card border border-white/10 rounded-xl overflow-hidden shadow-xl mb-6">
+                <div className="bg-stage border border-hairline rounded-xl overflow-hidden mb-6">
                     {/* Header */}
-                    <div className="p-6 border-b border-white/10 bg-white/5 flex flex-wrap items-center justify-between gap-4">
+                    <div className="p-5 sm:p-6 border-b border-hairline bg-paper/60 flex flex-wrap items-center justify-between gap-4">
                         <div>
-                            <h2 className="text-2xl font-bold text-white mb-1">Order Details</h2>
-                            <p className="text-sm text-gray-400">
-                                Ordered on {formatOrderDateTime(order.created_at)}
-                                <span className="mx-2">|</span>
-                                Order #order_tronix_{String(order.id).padStart(4, '0')}
+                            <h1 className="font-display text-xl sm:text-2xl font-bold text-ink mb-1">Order Details</h1>
+                            <p className="font-mono text-xs text-ink-muted">
+                                {formatOrderDateTime(order.created_at)} · #order_tronix_{String(order.id).padStart(4, '0')}
                             </p>
                         </div>
-                        <div className="flex items-center gap-3">
-                            <span className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider border ${statusBadgeStyle}`}>
-                                {formattedStatus}
-                            </span>
-                        </div>
+                        <span className={`font-mono px-3 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider border ${statusBadgeStyle}`}>
+                            {formattedStatus}
+                        </span>
                     </div>
 
-                    <div className="p-6 md:p-8">
+                    <div className="p-5 sm:p-8">
                         {/* Status Pipeline Stepper or Diagnostic Banner */}
-                        <div className="bg-black/20 border border-white/5 rounded-2xl p-6 relative overflow-hidden mb-8">
-                            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-violet-500/20 via-fuchsia-500/20 to-emerald-500/20"></div>
+                        <div className="bg-paper border border-hairline rounded-xl p-5 sm:p-6 mb-8">
                             {order.status === 'payment_bounced' ? (
                                 <div className="flex flex-col items-center justify-center py-4 text-center">
                                     <div className="w-16 h-16 rounded-full bg-amber-500/20 flex items-center justify-center border border-amber-500/30 mb-3">
@@ -143,11 +138,11 @@ const OrderDetails = () => {
                                             <div key={step} className="flex flex-col items-center flex-1 relative px-0.5">
                                                 {/* Connecting Line */}
                                                 {idx !== arr.length - 1 && (
-                                                    <div className={`absolute top-4 sm:top-5 left-[50%] right-[-50%] h-[2px] ${isActive && stepIndex > idx ? 'bg-violet-500' : 'bg-white/10'}`} />
+                                                    <div className={`absolute top-4 sm:top-5 left-[50%] right-[-50%] h-[2px] ${isActive && stepIndex > idx ? 'bg-brand' : 'bg-hairline'}`} />
                                                 )}
 
                                                 {/* Step Circle */}
-                                                <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center relative z-10 transition-colors duration-500 ${isActive ? 'bg-violet-500 text-white shadow-[0_0_15px_rgba(139,92,246,0.5)]' : 'bg-white/5 text-gray-500 border border-white/10'
+                                                <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center relative z-10 transition-colors ${isActive ? 'bg-brand text-white' : 'bg-stage text-ink-muted border border-hairline'
                                                     }`}>
                                                     {isActive && !isCurrent ? <Check className="w-4 h-4 sm:w-5 sm:h-5" /> :
                                                         step === 'pending' ? <Clock className="w-4 h-4 sm:w-5 sm:h-5" /> :
@@ -156,7 +151,7 @@ const OrderDetails = () => {
                                                 </div>
 
                                                 {/* Step Label */}
-                                                <p className={`mt-2 sm:mt-3 text-[10px] sm:text-xs font-bold uppercase text-center tracking-normal sm:tracking-wider leading-tight ${isActive ? 'text-white' : 'text-gray-500'}`}>
+                                                <p className={`mt-2 font-mono text-[10px] sm:text-xs font-bold uppercase text-center leading-tight ${isActive ? 'text-ink' : 'text-ink-muted'}`}>
                                                     {step === 'pending' ? 'Pending' : step === 'confirmed' ? 'Confirmed' : step.replace('_', ' ')}
                                                 </p>
                                             </div>
@@ -229,136 +224,137 @@ const OrderDetails = () => {
                         )}
 
                         {/* Status Grid Dossier */}
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                            <div className="bg-white/5 border border-white/5 p-5 rounded-2xl hover:bg-white/10 transition-colors">
-                                <h3 className="text-gray-400 text-xs uppercase tracking-wider font-bold mb-4 flex items-center gap-2">
-                                    <User size={14} className="text-violet-400" /> Customer Information
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+                            <div className="bg-paper border border-hairline p-5 rounded-xl">
+                                <h3 className="font-mono text-ink-muted text-[11px] uppercase tracking-wider font-bold mb-4 flex items-center gap-2">
+                                    <User size={14} className="text-brand" /> Customer Information
                                 </h3>
                                 <div className="space-y-3">
                                     <div>
-                                        <p className="text-[10px] text-gray-500 uppercase tracking-widest font-bold mb-0.5">Full Name</p>
-                                        <div className="text-sm text-white font-medium">{order.full_name || 'N/A'}</div>
+                                        <p className="font-mono text-[10px] text-ink-muted uppercase tracking-wider font-bold mb-0.5">Full Name</p>
+                                        <div className="text-sm text-ink font-medium">{order.full_name || 'N/A'}</div>
                                     </div>
                                     <div>
-                                        <p className="text-[10px] text-gray-500 uppercase tracking-widest font-bold mb-0.5">Email</p>
-                                        <div className="text-sm text-gray-300">{order.customer_email || 'N/A'}</div>
+                                        <p className="font-mono text-[10px] text-ink-muted uppercase tracking-wider font-bold mb-0.5">Email</p>
+                                        <div className="text-sm text-ink-muted break-all">{order.customer_email || 'N/A'}</div>
                                     </div>
                                     <div>
-                                        <p className="text-[10px] text-gray-500 uppercase tracking-widest font-bold mb-0.5">Phone Number</p>
-                                        <div className="text-sm text-gray-300">{order.phone || 'N/A'}</div>
+                                        <p className="font-mono text-[10px] text-ink-muted uppercase tracking-wider font-bold mb-0.5">Phone Number</p>
+                                        <div className="font-mono text-sm text-ink-muted">{order.phone || 'N/A'}</div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="bg-white/5 border border-white/5 p-5 rounded-2xl hover:bg-white/10 transition-colors">
-                                <h3 className="text-gray-400 text-xs uppercase tracking-wider font-bold mb-4 flex items-center gap-2">
-                                    <CreditCard size={14} className="text-emerald-400" /> Payment & Timeline
+                            <div className="bg-paper border border-hairline p-5 rounded-xl">
+                                <h3 className="font-mono text-ink-muted text-[11px] uppercase tracking-wider font-bold mb-4 flex items-center gap-2">
+                                    <CreditCard size={14} className="text-emerald-700" /> Payment &amp; Timeline
                                 </h3>
                                 <div className="space-y-3">
                                     <div>
-                                        <p className="text-[10px] text-gray-500 uppercase tracking-widest font-bold mb-0.5">Transaction ID</p>
-                                        <div className="text-sm text-white font-mono bg-black/20 px-2 py-0.5 rounded inline-block">{order.txnid || 'Online / Verified'}</div>
+                                        <p className="font-mono text-[10px] text-ink-muted uppercase tracking-wider font-bold mb-0.5">Transaction ID</p>
+                                        <div className="text-xs text-ink font-mono bg-stage border border-hairline px-2 py-1 rounded inline-block break-all">{order.txnid || 'Online / Verified'}</div>
                                     </div>
                                     <div>
-                                        <p className="text-[10px] text-gray-500 uppercase tracking-widest font-bold mb-0.5">Order Placed At</p>
-                                        <div className="text-sm text-gray-300 flex items-center gap-1">
-                                            <Calendar size={12} className="text-gray-500" />
+                                        <p className="font-mono text-[10px] text-ink-muted uppercase tracking-wider font-bold mb-0.5">Order Placed At</p>
+                                        <div className="text-xs text-ink-muted flex items-center gap-1.5">
+                                            <Calendar size={12} />
                                             {new Date(order.created_at).toLocaleString('en-IN', { hour: 'numeric', minute: 'numeric', hour12: true, day: 'numeric', month: 'short', year: 'numeric' })}
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="bg-white/5 border border-white/5 p-5 rounded-2xl hover:bg-white/10 transition-colors">
-                                <h3 className="text-gray-400 text-xs uppercase tracking-wider font-bold mb-4 flex items-center gap-2">
-                                    <FileText size={14} className="text-blue-400" /> Financial Summary
+                            <div className="bg-paper border border-hairline p-5 rounded-xl">
+                                <h3 className="font-mono text-ink-muted text-[11px] uppercase tracking-wider font-bold mb-4 flex items-center gap-2">
+                                    <FileText size={14} className="text-brand" /> Financial Summary
                                 </h3>
-                                <div className="space-y-2">
-                                    <div className="flex justify-between text-sm text-gray-300">
-                                        <span>Item(s) Subtotal (excl. GST):</span>
-                                        <span>₹{(order.subtotal_before_gst ?? (order.total_amount - (order.shipping_cost || 0) - (order.gst_amount || 0))).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                <div className="space-y-2 text-xs">
+                                    <div className="flex justify-between text-ink-muted">
+                                        <span>Subtotal (excl. GST)</span>
+                                        <span className="font-mono text-ink tabular-nums">₹{(order.subtotal_before_gst ?? (order.total_amount - (order.shipping_cost || 0) - (order.gst_amount || 0))).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                     </div>
-                                    <div className="flex justify-between text-sm text-yellow-400">
-                                        <span>CGST (9%):</span>
-                                        <span>+ ₹{((order.gst_amount || 0) / 2).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                    <div className="flex justify-between text-ink-muted">
+                                        <span>CGST (9%)</span>
+                                        <span className="font-mono text-ink tabular-nums">+ ₹{((order.gst_amount || 0) / 2).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                     </div>
-                                    <div className="flex justify-between text-sm text-yellow-400">
-                                        <span>SGST (9%):</span>
-                                        <span>+ ₹{((order.gst_amount || 0) / 2).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                    <div className="flex justify-between text-ink-muted">
+                                        <span>SGST (9%)</span>
+                                        <span className="font-mono text-ink tabular-nums">+ ₹{((order.gst_amount || 0) / 2).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                     </div>
-                                    <div className="flex justify-between text-sm text-gray-300">
+                                    <div className="flex justify-between text-ink-muted">
                                         <span>
-                                            Selected Shipping Option ({
-                                                order.shipping_method === 'express' ? 'Express Air Shipping' :
-                                                order.shipping_method === 'surface' ? 'Surface Shipping' :
-                                                order.shipping_method === 'pickup' ? 'Store Pickup (Pune Office)' :
+                                            Shipping ({
+                                                order.shipping_method === 'express' ? 'Express Air' :
+                                                order.shipping_method === 'surface' ? 'Surface' :
+                                                order.shipping_method === 'pickup' ? 'Store Pickup' :
                                                 order.shipping_method ? order.shipping_method.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') :
-                                                'Standard Logistics'
-                                            }):
+                                                'Standard'
+                                            })
                                         </span>
-                                        <span className={order.shipping_cost > 0 ? 'text-white font-bold' : 'text-emerald-400 font-bold'}>
-                                            {order.shipping_cost > 0 ? `+ ₹${formatPrice(order.shipping_cost)}` : 'FREE (₹0.00)'}
+                                        <span className={`font-mono tabular-nums ${order.shipping_cost > 0 ? 'text-ink font-semibold' : 'text-emerald-700 font-semibold'}`}>
+                                            {order.shipping_cost > 0 ? `+ ₹${formatPrice(order.shipping_cost)}` : 'FREE'}
                                         </span>
                                     </div>
 
                                     {order.discount_amount > 0 && (
-                                        <div className="flex justify-between text-sm text-emerald-400 font-bold border-t border-white/5 pt-2">
+                                        <div className="flex justify-between text-emerald-700 font-semibold border-t border-hairline pt-2">
                                             <span>
-                                                Total Discount {order.coupon_code ? `(${order.coupon_code})` : ''}:
+                                                Discount {order.coupon_code ? `(${order.coupon_code})` : ''}
                                             </span>
-                                            <span>- ₹{Number(order.discount_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                            <span className="font-mono tabular-nums">- ₹{Number(order.discount_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                         </div>
                                     )}
-                                    <div className="flex justify-between text-lg font-black text-emerald-400 pt-1 border-t border-white/10 mt-2">
-                                        <span>Grand Total:</span>
-                                        <span>₹{Number(order.total_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                    <div className="flex justify-between text-sm font-bold text-ink pt-2 border-t border-hairline mt-2">
+                                        <span>Grand Total</span>
+                                        <span className="font-mono text-ink tabular-nums">₹{Number(order.total_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         {/* Order Items */}
-                        <h3 className="text-lg font-bold text-white mb-4">Items in this order</h3>
-                        <div className="space-y-4">
+                        <h3 className="font-display text-base font-semibold text-ink mb-4">Items in this order</h3>
+                        <div className="space-y-3">
                             {order.items && order.items.map((item, index) => (
-                                <div key={index} className="flex flex-col sm:flex-row gap-6 p-4 bg-white/5 border border-white/10 rounded-xl">
+                                <div key={index} className="flex flex-col sm:flex-row gap-4 sm:gap-6 p-4 bg-paper border border-hairline rounded-xl">
                                     {/* Product Image */}
                                     <div
-                                        className="w-24 h-24 bg-black/40 rounded-xl border border-white/10 p-2 flex-shrink-0 flex items-center justify-center cursor-pointer hover:border-tronix-primary transition-colors"
+                                        className="w-20 h-20 bg-stage rounded-lg border border-hairline p-2 flex-shrink-0 flex items-center justify-center cursor-pointer hover:border-ink/40 transition-colors"
                                         onClick={() => navigate(item.product?.title ? `/product/${slugify(item.product.title)}` : `/product/${item.product_id}`)}
                                     >
                                         {item.product ? (
-                                            <img src={getImageUrl(item.product.image)} className="max-w-full max-h-full object-contain" alt={item.product.title} />
+                                            <img src={getImageUrl(item.product.image)} className="max-w-full max-h-full object-contain mix-blend-multiply" alt={item.product.title} />
                                         ) : (
-                                            <Package size={32} className="text-gray-600" />
+                                            <Package size={28} className="text-ink-muted" />
                                         )}
                                     </div>
 
                                     {/* Product Details */}
                                     <div className="flex-1 space-y-1">
                                         <h4
-                                            className="text-lg font-bold text-blue-400 hover:text-blue-300 cursor-pointer line-clamp-2"
+                                            className="font-display text-base font-semibold text-ink hover:text-brand cursor-pointer line-clamp-2"
                                             onClick={() => navigate(item.product?.title ? `/product/${slugify(item.product.title)}` : `/product/${item.product_id}`)}
                                         >
                                             {item.product ? item.product.title : `Product ID: ${item.product_id}`}
                                             {item.bundle_id && (
-                                                <span className="ml-2 bg-tronix-primary/20 text-tronix-primary text-[10px] uppercase font-bold px-1.5 py-0.5 rounded border border-tronix-primary/30">
+                                                <span className="ml-2 font-mono bg-brand/10 text-brand text-[10px] uppercase font-bold px-1.5 py-0.5 rounded border border-brand/20">
                                                     Bundle
                                                 </span>
                                             )}
                                         </h4>
-                                        <p className="text-sm text-gray-400">Sold by: Tronix365</p>
-                                        <div className="text-sm text-white font-medium mt-2">
+                                        <p className="text-xs text-ink-muted">Sold by Tronix365</p>
+                                        <div className="font-mono text-sm text-ink font-bold mt-1.5 tabular-nums">
                                             ₹{formatPrice(item.price_at_purchase || (item.product && (item.product.price || item.product.sale_price)) || 0)}
                                         </div>
                                     </div>
 
                                     {/* Actions & Qty */}
                                     <div className="sm:text-right space-y-2 flex-shrink-0">
-                                        <p className="text-sm text-gray-400">Qty: <span className="text-white font-medium">{item.quantity}</span></p>
+                                        <p className="font-mono text-xs text-ink-muted">Qty: <span className="text-ink font-bold">{item.quantity}</span></p>
                                         <button
+                                            type="button"
                                             onClick={() => navigate(item.product?.title ? `/product/${slugify(item.product.title)}` : `/product/${item.product_id}`)}
-                                            className="w-full sm:w-auto mt-2 bg-tronix-primary text-white hover:bg-violet-600 px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
+                                            className="w-full sm:w-auto mt-1 bg-ink hover:bg-brand text-white px-4 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                                         >
                                             Buy it again
                                         </button>
