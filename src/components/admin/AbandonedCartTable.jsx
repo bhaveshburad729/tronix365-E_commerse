@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { ShoppingBag, Send, MailCheck, AlertCircle, Search, RefreshCw, Clock, DollarSign, Users, Trash2, CheckSquare, Phone, Copy, MessageCircle } from 'lucide-react';
+import { ShoppingBag, Send, MailCheck, AlertCircle, Search, RefreshCw, Clock, DollarSign, Users, Trash2, CheckSquare, Phone, Copy, MessageCircle, ChevronDown, ChevronUp } from 'lucide-react';
 import client from '../../api/client';
 import { getImageUrl } from '../../utils/imageUtils';
 import Image from '../common/Image';
@@ -13,6 +13,13 @@ const AbandonedCartTable = ({ onRefreshStats }) => {
     const [searchQuery, setSearchQuery] = useState('');
     const [filterStatus, setFilterStatus] = useState('all'); // 'all', 'pending', 'sent'
     const [selectedUserIds, setSelectedUserIds] = useState([]);
+    const [expandedUserIds, setExpandedUserIds] = useState([]);
+
+    const handleToggleExpand = (userId) => {
+        setExpandedUserIds(prev =>
+            prev.includes(userId) ? prev.filter(id => id !== userId) : [...prev, userId]
+        );
+    };
 
     const fetchAbandonedCarts = async () => {
         setLoading(true);
@@ -384,6 +391,8 @@ const AbandonedCartTable = ({ onRefreshStats }) => {
                                 const isSendingThis = actionLoading === cart.user_id;
                                 const isDeletingThis = actionLoading === `delete_${cart.user_id}`;
                                 const isSelected = selectedUserIds.includes(cart.user_id);
+                                const isExpanded = expandedUserIds.includes(cart.user_id);
+                                const visibleItems = isExpanded ? cart.items : cart.items.slice(0, 2);
                                 const lastActiveDate = cart.last_active
                                     ? new Date(cart.last_active).toLocaleString('en-IN', {
                                           month: 'short',
@@ -460,24 +469,48 @@ const AbandonedCartTable = ({ onRefreshStats }) => {
                                         {/* Items Preview */}
                                         <td className="p-4">
                                             <div className="flex flex-col gap-1.5 max-w-sm">
-                                                {cart.items.slice(0, 2).map((item) => (
-                                                    <div key={item.cart_item_id} className="flex items-center gap-2.5">
-                                                        <div className="w-8 h-8 rounded-lg bg-white/10 p-1 flex items-center justify-center shrink-0 border border-white/10">
-                                                            <Image
-                                                                src={getImageUrl(item.image)}
-                                                                alt={item.title}
-                                                                className="max-h-full max-w-full object-contain"
-                                                            />
+                                                <div className={`flex flex-col gap-1.5 ${isExpanded && cart.items.length > 6 ? 'max-h-72 overflow-y-auto pr-1' : ''}`}>
+                                                    {visibleItems.map((item) => (
+                                                        <div key={item.cart_item_id} className="flex items-center justify-between gap-2.5">
+                                                            <div className="flex items-center gap-2.5 min-w-0">
+                                                                <div className="w-8 h-8 rounded-lg bg-white/10 p-1 flex items-center justify-center shrink-0 border border-white/10">
+                                                                    <Image
+                                                                        src={getImageUrl(item.image)}
+                                                                        alt={item.title}
+                                                                        className="max-h-full max-w-full object-contain"
+                                                                    />
+                                                                </div>
+                                                                <span className="text-xs text-gray-300 truncate" title={item.title}>
+                                                                    {item.title} <span className="text-gray-500">×{item.quantity}</span>
+                                                                </span>
+                                                            </div>
+                                                            {isExpanded && item.subtotal != null && (
+                                                                <span className="text-[11px] text-emerald-400/80 font-medium shrink-0">
+                                                                    ₹{Number(item.subtotal).toLocaleString()}
+                                                                </span>
+                                                            )}
                                                         </div>
-                                                        <span className="text-xs text-gray-300 truncate" title={item.title}>
-                                                            {item.title} <span className="text-gray-500">×{item.quantity}</span>
-                                                        </span>
-                                                    </div>
-                                                ))}
+                                                    ))}
+                                                </div>
                                                 {cart.items.length > 2 && (
-                                                    <span className="text-[11px] text-purple-400 font-medium pl-1">
-                                                        +{cart.items.length - 2} more component{cart.items.length - 2 > 1 ? 's' : ''}
-                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleToggleExpand(cart.user_id)}
+                                                        aria-expanded={isExpanded}
+                                                        className="inline-flex items-center gap-1 text-[11px] text-purple-400 hover:text-purple-300 font-medium px-1.5 py-0.5 rounded hover:bg-purple-500/10 transition-colors cursor-pointer w-fit"
+                                                    >
+                                                        {isExpanded ? (
+                                                            <>
+                                                                <span>Show less</span>
+                                                                <ChevronUp size={12} />
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <span>+{cart.items.length - 2} more component{cart.items.length - 2 > 1 ? 's' : ''}</span>
+                                                                <ChevronDown size={12} />
+                                                            </>
+                                                        )}
+                                                    </button>
                                                 )}
                                             </div>
                                         </td>
