@@ -36,37 +36,46 @@ def auto_migrate():
     Base.metadata.create_all(bind=engine)
     print("Checked/created tables using metadata.")
 
-    # Check for missing columns and add them
-    with engine.begin() as conn:
-        for table_name, table in Base.metadata.tables.items():
-            print(f"\nChecking table '{table_name}'...")
-            
-            # Get existing columns in DB
-            try:
-                db_columns = {col["name"]: col for col in inspector.get_columns(table_name)}
-            except Exception as e:
-                print(f"Could not read columns for table {table_name}: {e}")
-                continue
-            
-            for col_name, column in table.columns.items():
-                if col_name not in db_columns:
-                    sql_type = get_sql_type_string(column)
-                    nullable = "NULL" if column.nullable else "NOT NULL"
-                    default_clause = ""
-                    if column.server_default is not None:
-                        # Simple server default check
-                        default_value = getattr(column.server_default, "arg", column.server_default)
-                        default_clause = f" DEFAULT {default_value}"
-                    
-                    alter_query = f"ALTER TABLE {table_name} ADD COLUMN {col_name} {sql_type}{default_clause}"
-                    print(f"Column '{col_name}' is missing in DB. Running: {alter_query}")
-                    try:
+    # Check for missing columns and add them (each in its own transaction so one failure never rolls back others)
+    for table_name, table in Base.metadata.tables.items():
+        print(f"\nChecking table '{table_name}'...")
+        
+        # Get existing columns in DB
+        try:
+            db_columns = {col["name"]: col for col in inspector.get_columns(table_name)}
+        except Exception as e:
+            print(f"Could not read columns for table {table_name}: {e}")
+            continue
+        
+        for col_name, column in table.columns.items():
+            if col_name not in db_columns:
+                sql_type = get_sql_type_string(column)
+                default_clause = ""
+                if column.server_default is not None:
+                    default_value = getattr(column.server_default, "arg", column.server_default)
+                    default_str = str(getattr(default_value, "text", default_value)).strip()
+                    upper_def = default_str.upper()
+                    is_sql_expr = (
+                        default_str.startswith("'")
+                        or upper_def in ("CURRENT_TIMESTAMP", "NOW()", "TRUE", "FALSE", "NULL")
+                        or "(" in default_str
+                        or default_str.replace(".", "", 1).lstrip("-").isdigit()
+                    )
+                    if not is_sql_expr:
+                        escaped = default_str.replace("'", "''")
+                        default_str = f"'{escaped}'"
+                    default_clause = f" DEFAULT {default_str}"
+                
+                alter_query = f"ALTER TABLE {table_name} ADD COLUMN {col_name} {sql_type}{default_clause}"
+                print(f"Column '{col_name}' is missing in DB. Running: {alter_query}")
+                try:
+                    with engine.begin() as conn:
                         conn.execute(text(alter_query))
-                        print(f"Successfully added '{col_name}' to '{table_name}'.")
-                    except Exception as e:
-                        print(f"Error adding column '{col_name}' to '{table_name}': {e}")
-                else:
-                    print(f"Column '{col_name}' exists.")
+                    print(f"Successfully added '{col_name}' to '{table_name}'.")
+                except Exception as e:
+                    print(f"Error adding column '{col_name}' to '{table_name}': {e}")
+            else:
+                print(f"Column '{col_name}' exists.")
 
     print("\nAuto-migration complete!")
 
