@@ -91,15 +91,15 @@ def store_validated_image_upload(
             optimized_path, folder=target_folder, resource_type="image"
         )
 
+        if cloud_url:
+            return {"url": cloud_url, "provider": "cloudinary"}
+
         try:
             with open(optimized_path, "rb") as f:
                 img_data = f.read()
             save_media_to_db(db, final_filename, img_data, "image/webp")
         except Exception as err:
             print(f"Warning: Failed to read image for database backup: {err}")
-
-        if cloud_url:
-            return {"url": cloud_url, "provider": "cloudinary"}
 
         return {"url": f"/uploads/{final_filename}"}
     except HTTPException:
@@ -183,6 +183,9 @@ async def upload_media_file(
             file_path, folder="tronix365_blogs", resource_type="video"
         )
 
+        if cloud_url:
+            return {"url": cloud_url, "media_type": "video", "provider": "cloudinary"}
+
         try:
             with open(file_path, "rb") as f:
                 vid_data = f.read()
@@ -190,9 +193,6 @@ async def upload_media_file(
             save_media_to_db(db, unique_filename, vid_data, mime)
         except Exception as err:
             print(f"Warning: Failed to save video to database: {err}")
-
-        if cloud_url:
-            return {"url": cloud_url, "media_type": "video", "provider": "cloudinary"}
 
         return {"url": f"/uploads/{unique_filename}", "media_type": "video"}
     except HTTPException:

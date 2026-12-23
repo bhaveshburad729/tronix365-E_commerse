@@ -173,4 +173,5 @@ def save_media_to_db(
             rec.mime_type = mime_type
         db.commit()
     except Exception as e:
+        db.rollback()
         logger.error(f"Failed to save media to database: {e}")
