@@ -166,7 +166,7 @@ class GallerySubmissionCreate(BaseModel):
     tag: str = Field(default="Community", max_length=60)
     project_note: str = Field(default="", max_length=400)
     product_ids: List[int] = Field(default_factory=list, max_length=MAX_LINKED_PRODUCTS)
-    session_id: int = Field(default=1, ge=1)
+    session_id: Optional[int] = Field(default=None, ge=1)
 
     @field_validator("url")
     @classmethod
@@ -461,6 +461,70 @@ def _ordered_sessions_query(db: Session):
     )
 
 
+def _get_primary_session(
+    db: Session, exclude_id: Optional[int] = None
+) -> Optional[GallerySessionDB]:
+    id_one_query = db.query(GallerySessionDB).filter(GallerySessionDB.id == 1)
+    if exclude_id is not None:
+        id_one_query = id_one_query.filter(GallerySessionDB.id != exclude_id)
+    primary = id_one_query.first()
+    if primary:
+        return primary
+
+    ordered_query = _ordered_sessions_query(db)
+    if exclude_id is not None:
+        ordered_query = ordered_query.filter(GallerySessionDB.id != exclude_id)
+    return ordered_query.first()
+
+
+def _create_default_session(
+    db: Session, is_published: bool = False
+) -> GallerySessionDB:
+    session = GallerySessionDB(
+        slug=_get_unique_session_slug(db, "Capture the moment"),
+        title="Capture the moment",
+        subtitle="",
+        category="Community",
+        photos=[],
+        is_published=is_published,
+        sort_order=0,
+    )
+    db.add(session)
+    db.flush()
+    return session
+
+
+def _resolve_target_session(
+    db: Session,
+    requested_session_id: Optional[int],
+    *,
+    create_if_empty: bool = False,
+    not_found_detail: str = "Gallery session not found",
+) -> GallerySessionDB:
+    if requested_session_id is not None:
+        session = (
+            db.query(GallerySessionDB)
+            .filter(GallerySessionDB.id == requested_session_id)
+            .first()
+        )
+        if session:
+            return session
+        if (
+            requested_session_id == 1
+            and create_if_empty
+            and _ordered_sessions_query(db).first() is None
+        ):
+            return _create_default_session(db)
+        raise HTTPException(status_code=404, detail=not_found_detail)
+
+    session = _get_primary_session(db)
+    if session:
+        return session
+    if create_if_empty:
+        return _create_default_session(db)
+    raise HTTPException(status_code=404, detail=not_found_detail)
+
+
 @router.get("/gallery")
 def get_public_gallery(
     session_id: Optional[int] = Query(default=None, ge=1),
@@ -565,22 +629,15 @@ def save_admin_gallery(
     _admin: UserDB = Depends(get_current_admin),
     db: Session = Depends(get_db),
 ):
-    target_session_id = (
-        session_id
-        if session_id is not None
-        else (payload.session_id if payload.session_id is not None else 1)
+    requested_session_id = (
+        session_id if session_id is not None else payload.session_id
     )
-    session = (
-        db.query(GallerySessionDB)
-        .filter(GallerySessionDB.id == target_session_id)
-        .first()
+    session = _resolve_target_session(
+        db,
+        requested_session_id,
+        create_if_empty=True,
+        not_found_detail="Gallery session not found",
     )
-    if not session:
-        if target_session_id == 1:
-            session = GallerySessionDB(id=1)
-            db.add(session)
-        else:
-            raise HTTPException(status_code=404, detail="Gallery session not found")
 
     previous_urls = _extract_local_upload_urls(session.photos or [])
 
@@ -603,11 +660,11 @@ def save_admin_gallery(
 
     if payload.slug:
         session.slug = _get_unique_session_slug(
-            db, payload.slug, exclude_id=target_session_id
+            db, payload.slug, exclude_id=session.id
         )
     elif not session.slug:
         session.slug = _get_unique_session_slug(
-            db, payload.title, exclude_id=target_session_id
+            db, payload.title, exclude_id=session.id
         )
 
     session.updated_at = datetime.now(timezone.utc)
@@ -648,7 +705,19 @@ def delete_admin_gallery_session(
     if not session:
         raise HTTPException(status_code=404, detail="Gallery session not found")
 
+    fallback_session = _get_primary_session(db, exclude_id=session_id)
+    if not fallback_session:
+        raise HTTPException(
+            status_code=400, detail="Primary gallery session cannot be deleted."
+        )
+
     previous_urls = _extract_local_upload_urls(session.photos or [])
+    db.query(GallerySubmissionDB).filter(
+        GallerySubmissionDB.session_id == session_id
+    ).update(
+        {GallerySubmissionDB.session_id: fallback_session.id},
+        synchronize_session=False,
+    )
     db.delete(session)
     db.commit()
 
@@ -688,14 +757,12 @@ def submit_community_gallery_photo(
     current_user: UserDB = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    if payload.session_id != 1:
-        target_session = (
-            db.query(GallerySessionDB)
-            .filter(GallerySessionDB.id == payload.session_id)
-            .first()
-        )
-        if not target_session:
-            raise HTTPException(status_code=404, detail="Target gallery session not found")
+    target_session = _resolve_target_session(
+        db,
+        payload.session_id,
+        create_if_empty=True,
+        not_found_detail="Target gallery session not found",
+    )
 
     fallback_maker = (
         (current_user.full_name or "").strip()
@@ -711,7 +778,7 @@ def submit_community_gallery_photo(
         tag=payload.tag,
         project_note=payload.project_note,
         product_ids=payload.product_ids,
-        session_id=payload.session_id,
+        session_id=target_session.id,
         status="pending",
     )
     db.add(submission)
@@ -782,10 +849,8 @@ def approve_gallery_submission(
         raise HTTPException(status_code=404, detail="Submission not found")
 
     add_to_session = payload.add_to_session if payload is not None else True
-    target_session_id = (
-        (payload.session_id if payload and payload.session_id is not None else None)
-        or submission.session_id
-        or 1
+    requested_session_id = (
+        payload.session_id if payload and payload.session_id is not None else None
     )
 
     target_session: Optional[GallerySessionDB] = None
@@ -793,28 +858,40 @@ def approve_gallery_submission(
     message = "Submission approved."
 
     if add_to_session:
-        target_session = (
-            db.query(GallerySessionDB)
-            .filter(GallerySessionDB.id == target_session_id)
-            .first()
-        )
-        if not target_session:
-            if target_session_id == 1:
-                target_session = GallerySessionDB(
-                    id=1,
-                    slug="capture-the-moment",
-                    title="Capture the moment",
-                    subtitle="",
-                    category="Community",
-                    photos=[],
-                    is_published=False,
-                    sort_order=0,
-                )
-                db.add(target_session)
-            else:
-                raise HTTPException(
-                    status_code=404, detail="Target gallery session not found"
-                )
+        if requested_session_id is not None:
+            target_session = _resolve_target_session(
+                db,
+                requested_session_id,
+                create_if_empty=True,
+                not_found_detail="Target gallery session not found",
+            )
+        elif submission.session_id is not None:
+            target_session = (
+                db.query(GallerySessionDB)
+                .filter(GallerySessionDB.id == submission.session_id)
+                .first()
+            )
+            if not target_session:
+                if submission.session_id == 1:
+                    target_session = _resolve_target_session(
+                        db,
+                        None,
+                        create_if_empty=True,
+                        not_found_detail="Target gallery session not found",
+                    )
+                    submission.session_id = target_session.id
+                else:
+                    raise HTTPException(
+                        status_code=404, detail="Target gallery session not found"
+                    )
+        else:
+            target_session = _resolve_target_session(
+                db,
+                None,
+                create_if_empty=True,
+                not_found_detail="Target gallery session not found",
+            )
+            submission.session_id = target_session.id
 
         current_photos = [p for p in (target_session.photos or []) if isinstance(p, dict)]
         expected_id = f"sub_{submission.id}"
