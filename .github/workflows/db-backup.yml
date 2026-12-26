@@ -1,0 +1,42 @@
+name: Weekly Supabase Database Backup
+
+on:
+  schedule:
+    # Runs every Sunday at 02:00 UTC (07:30 IST)
+    - cron: "0 2 * * 0"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Dump, checksum, and verify TOC
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "DATABASE_URL secret is not set. Add it in Repo Settings -> Secrets -> Actions."
+            exit 1
+          fi
+          mkdir -p backups
+          TS=$(date -u +%Y%m%dT%H%M%SZ)
+          DUMP_FILE="backups/supabase_${TS}.dump"
+          pg_dump "$DATABASE_URL" -Fc --no-owner --no-acl -f "$DUMP_FILE"
+          sha256sum "$DUMP_FILE" > "${DUMP_FILE}.sha256"
+          sha256sum -c "${DUMP_FILE}.sha256"
+          pg_restore --list "$DUMP_FILE" > /dev/null
+          ls -lh "$DUMP_FILE"
+
+      - name: Upload verified backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-db-backup-${{ github.run_number }}
+          path: backups/supabase_*.dump*
+          retention-days: 30
