@@ -8,6 +8,13 @@
       "source": "Panniantong/Agent-Reach",
       "sourceType": "github"
     },
+    "backup-restore-drills": {
+      "commit": "3a93129a73b45bba52bdbba0f7f5d5c9308a60f7",
+      "computedHash": "ac33c38ee89971b8b55102ac10f5e6940ef5f998f52c7f8f44e08e338fbdf984",
+      "skillPath": "skills/backup-restore-drills/SKILL.md",
+      "source": "lucaswilliameufrasio/agent-skills",
+      "sourceType": "github"
+    },
     "banana": {
       "commit": "08e329b37dae396fc869c10d3494c5950d1d61c2",
       "computedHash": "978c8ff49b2a368efa9d72210239f5ccf89cfec5adb67876909341a5ed9f7da6",
@@ -128,6 +135,13 @@
       "source": "DietrichGebert/ponytail",
       "sourceType": "github"
     },
+    "postgres-backup-restore": {
+      "commit": "6f2811403bbf10e055014f8dacd8d5c3679aa7e5",
+      "computedHash": "93e47923977c00445ae33b6662e1a72b38ba0fd3e73f081728e9d74fa38443d5",
+      "skillPath": "SKILL.md",
+      "source": "jimdawdy-hub/postgres-backup-restore-skill",
+      "sourceType": "github"
+    },
     "receiving-code-review": {
       "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
       "computedHash": "528d336858d6f7d22cfcb887a249409ce682cb7d37a939cb15a82f2576a35876",
@@ -158,6 +172,13 @@
       "installMode": "copy",
       "skillPath": "skills/subagent-driven-development/SKILL.md",
       "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "supabase-postgres-best-practices": {
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
+      "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
+      "source": "supabase/agent-skills",
       "sourceType": "github"
     },
     "systematic-debugging": {
