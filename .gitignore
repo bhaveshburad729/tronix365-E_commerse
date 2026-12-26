@@ -59,6 +59,11 @@ backend/tronix_env/
 *.sqlite3
 *.sqlite
 
+# Database Backups
+backups/
+*.dump
+*.sql.gz
+
 # OS Files
 .DS_Store
 Thumbs.db
