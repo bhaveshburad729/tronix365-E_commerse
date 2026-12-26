@@ -1,4 +1,5 @@
 import os
+import re
 import time
 import secrets
 from fastapi import FastAPI, Request, Response, HTTPException, Depends
@@ -146,6 +147,26 @@ app = FastAPI(title="Tronix365 API", version="1.2.0")
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+# CORS Configuration
+env_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+ALLOWED_ORIGINS = [
+    "https://www.tronix365.in",
+    "https://tronix365.in",
+    "https://www.tronix.in",
+    "https://tronix.in",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+] + env_origins
+origins = ALLOWED_ORIGINS
+TRONIX_ORIGIN_REGEX = re.compile(r"^https://([a-z0-9-]+\.)*tronix365\.in$", re.IGNORECASE)
+
+
+def _is_allowed_origin(origin: str) -> bool:
+    return origin in ALLOWED_ORIGINS or bool(TRONIX_ORIGIN_REGEX.match(origin))
+
+
 # Add RequestObservabilityMiddleware for correlation tracking & structured latency logs
 app.add_middleware(RequestObservabilityMiddleware)
 
@@ -154,6 +175,7 @@ app.add_middleware(RequestObservabilityMiddleware)
 async def global_exception_handler(request: Request, exc: Exception):
     import traceback
     error_trace = traceback.format_exc()
+    req_id = request.headers.get("x-request-id") or request_id_ctx.get()
     logger.critical_event(
         module="SYSTEM",
         event="GLOBAL_EXCEPTION",
@@ -162,17 +184,18 @@ async def global_exception_handler(request: Request, exc: Exception):
         result="INTERNAL_SERVER_ERROR",
         path=request.url.path,
         method=request.method,
+        request_id=req_id,
         error=str(exc),
         traceback=error_trace,
     )
 
     origin = request.headers.get("origin")
     headers = {}
-    if origin:
+    if origin and _is_allowed_origin(origin):
         headers["Access-Control-Allow-Origin"] = origin
         headers["Access-Control-Allow-Credentials"] = "true"
+        headers["Vary"] = "Origin"
 
-    req_id = request.headers.get("x-request-id") or request_id_ctx.get()
     if req_id:
         headers["X-Request-ID"] = req_id
 
@@ -180,7 +203,6 @@ async def global_exception_handler(request: Request, exc: Exception):
         status_code=500,
         content={
             "detail": "Internal Server Error",
-            "error": str(exc),
             "request_id": req_id,
         },
         headers=headers,
@@ -207,7 +229,7 @@ async def startup():
         logger.info_event(
             module="CACHE",
             event="REDIS_CONNECTED",
-            message=f"Redis cache initialized successfully with URL: {redis_url}",
+            message="Redis cache initialized successfully",
             action="Configured FastAPICache with RedisBackend",
             result="SUCCESS",
         )
@@ -262,22 +284,10 @@ async def startup():
         )
 
 
-# CORS Configuration
-env_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
-origins = [
-    "https://www.tronix365.in",
-    "https://tronix365.in",
-    "https://www.tronix.in",
-    "https://tronix.in",
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-] + env_origins
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=r"^https://([a-z0-9-]+\.)*tronix365\.in$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

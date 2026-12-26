@@ -1,6 +1,7 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 import os
+from urllib.parse import urlparse, parse_qs
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -48,14 +49,26 @@ if SQLALCHEMY_DATABASE_URL.startswith("sqlite"):
         SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
     )
 else:
-    # pool_pre_ping checks if connection is alive before using it
-    # pool_recycle refreshes connections every 5 minutes to prevent idle timeouts
+    parsed_db_url = urlparse(SQLALCHEMY_DATABASE_URL)
+    hostname = (parsed_db_url.hostname or "").lower()
+    query_params = parse_qs(parsed_db_url.query)
+    connect_args = {}
+    if (
+        hostname
+        and hostname not in ("localhost", "127.0.0.1", "::1")
+        and "sslmode" not in {k.lower() for k in query_params}
+    ):
+        connect_args["sslmode"] = "require"
+
+    # Tuned for Supabase Session Pooler; pre_ping + recycle prevent stale/idle timeouts
     engine = create_engine(
         SQLALCHEMY_DATABASE_URL,
         pool_pre_ping=True,
         pool_recycle=300,
-        pool_size=10,
-        max_overflow=20,
+        pool_size=5,
+        max_overflow=5,
+        pool_timeout=30,
+        connect_args=connect_args,
     )
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
