@@ -28,12 +28,16 @@ from services.media_service import is_cloudinary_enabled, upload_to_cloudinary
 
 
 def resolve_and_upload(file_reference: str, folder: str, db) -> str:
-    """Helper to find the image on disk or in DB and upload to Cloudinary."""
+    """Helper to find the image (data URI, disk file, or DB binary) and upload to Cloudinary."""
     if not file_reference:
         return file_reference
     clean = str(file_reference).strip()
-    if clean.startswith("http://") or clean.startswith("https://") or clean.startswith("data:"):
+    if clean.startswith("http://") or clean.startswith("https://"):
         return clean
+
+    if clean.startswith("data:"):
+        cloud_url = upload_to_cloudinary(clean, folder=folder, resource_type="image")
+        return cloud_url or file_reference
 
     clean_path = clean.lstrip("/")
     if clean_path.startswith("uploads/"):
@@ -79,25 +83,50 @@ def migrate_all():
         # ----------------------------------------------------
         print("\n>>> Phase 1: Migrating Products...")
         products = db.query(ProductDB).all()
+
+        def _needs_migration(val):
+            return bool(val and isinstance(val, str) and val.strip() and not val.strip().startswith(("http://", "https://")))
+
         to_migrate_prods = [
-            p for p in products 
-            if p.image and not str(p.image).strip().startswith(("http://", "https://"))
+            p for p in products
+            if _needs_migration(p.image) or (
+                isinstance(p.images, list) and any(_needs_migration(img) for img in p.images)
+            )
         ]
-        print(f"Total Products: {len(products)} | Pending Local Products: {len(to_migrate_prods)}")
+        print(f"Total Products: {len(products)} | Pending Local/Base64 Products: {len(to_migrate_prods)}")
 
         prod_success = 0
         prod_fail = 0
 
         for idx, p in enumerate(to_migrate_prods, start=1):
-            original = p.image
-            cloud_url = resolve_and_upload(original, folder="tronix365_products", db=db)
-            if cloud_url and cloud_url != original and cloud_url.startswith("http"):
-                p.image = cloud_url
+            updated = False
+            if _needs_migration(p.image):
+                original = p.image
+                cloud_url = resolve_and_upload(original, folder="tronix365_products", db=db)
+                if cloud_url and cloud_url != original and cloud_url.startswith("http"):
+                    p.image = cloud_url
+                    updated = True
+
+            if isinstance(p.images, list) and any(_needs_migration(img) for img in p.images):
+                new_images = []
+                for img in p.images:
+                    if _needs_migration(img):
+                        c_url = resolve_and_upload(img, folder="tronix365_products", db=db)
+                        if c_url and c_url != img and c_url.startswith("http"):
+                            new_images.append(c_url)
+                            updated = True
+                        else:
+                            new_images.append(img)
+                    else:
+                        new_images.append(img)
+                p.images = new_images
+
+            if updated:
                 prod_success += 1
                 print(f"[{idx}/{len(to_migrate_prods)}] Product #{p.id} ({p.title[:25]}...): SUCCESS")
             else:
                 prod_fail += 1
-                print(f"[{idx}/{len(to_migrate_prods)}] Product #{p.id} ({p.title[:25]}...): File not found locally ({original})")
+                print(f"[{idx}/{len(to_migrate_prods)}] Product #{p.id} ({p.title[:25]}...): Skipped/not found")
 
             if idx % 10 == 0:
                 db.commit()

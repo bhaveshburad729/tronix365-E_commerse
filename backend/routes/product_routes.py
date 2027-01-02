@@ -1,3 +1,4 @@
+import json
 import os
 import re
 from typing import Any, List, Optional
@@ -41,12 +42,15 @@ class SeoDescriptionRequest(BaseModel):
 
 
 def _normalize_product_image(img_val: Optional[str]) -> Optional[str]:
-    """Auto-upload local product images to Cloudinary CDN if configured."""
+    """Auto-upload local or base64 data-URI product images to Cloudinary CDN if configured."""
     if not img_val or not isinstance(img_val, str) or not is_cloudinary_enabled():
         return img_val
     clean = img_val.strip()
-    if clean.startswith("http://") or clean.startswith("https://") or clean.startswith("data:"):
+    if clean.startswith("http://") or clean.startswith("https://"):
         return clean
+    if clean.startswith("data:"):
+        c_url = upload_to_cloudinary(clean, folder="tronix365_products", resource_type="image")
+        return c_url or clean
     filename = os.path.basename(clean.lstrip("/"))
     local_path = os.path.join("uploads", filename)
     if os.path.exists(local_path):
@@ -133,7 +137,23 @@ async def get_products(
     in_stock_only: bool = False,
     db: Session = Depends(get_db),
 ):
-    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
+    response.headers["Access-Control-Expose-Headers"] = "X-Total-Count"
+
+    cache_key = None
+    backend = None
+    try:
+        backend = FastAPICache.get_backend()
+        prefix = FastAPICache.get_prefix()
+        cache_key = f"{prefix}:products:list:{skip}:{limit}:{category}:{min_price}:{max_price}:{sort_by}:{search}:{in_stock_only}"
+        cached_raw = await backend.get(cache_key)
+        if cached_raw:
+            cached_payload = json.loads(cached_raw)
+            response.headers["X-Total-Count"] = str(cached_payload["total"])
+            return cached_payload["items"]
+    except Exception:
+        backend = None
+
     query = db.query(ProductDB)
 
     if search:
@@ -190,7 +210,6 @@ async def get_products(
 
     total_count = query.count()
     response.headers["X-Total-Count"] = str(total_count)
-    response.headers["Access-Control-Expose-Headers"] = "X-Total-Count"
 
     if limit is not None and limit > 0:
         products = query.offset(skip).limit(limit).all()
@@ -198,6 +217,18 @@ async def get_products(
         products = query.offset(skip).all()
     for p in products:
         _hydrate_product_images(p)
+
+    if backend and cache_key:
+        try:
+            serialized_items = [Product.model_validate(p).model_dump(mode="json") for p in products]
+            await backend.set(
+                cache_key,
+                json.dumps({"total": total_count, "items": serialized_items}),
+                expire=300,
+            )
+        except Exception:
+            pass
+
     return products
 
 
