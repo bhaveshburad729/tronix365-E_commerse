@@ -50,8 +50,8 @@ import ProtectedRoute from './components/auth/ProtectedRoute';
 import MobileCaptureModal from './components/auth/MobileCaptureModal';
 import PageTransition from './components/common/PageTransition';
 import { AnimatePresence } from 'framer-motion';
-import { useEffect, useRef } from 'react';
-// import { MaintenanceModal } from './components/common/MaintenanceNotice'; // Commented out for live ordering
+import { useEffect, useRef, useState } from 'react';
+import { MaintenanceModal } from './components/common/MaintenanceNotice';
 import GoogleCustomerReviewsBadge from './components/GoogleCustomerReviewsBadge';
 import { trackPageView } from './utils/analytics';
 // import { Agentation } from 'agentation';
@@ -141,6 +141,24 @@ function App() {
 const AppContent = () => {
   const location = useLocation();
   const { user, isLoading, requestPhoneNumber } = useAuth();
+
+  // Maintenance Notice Modal - persistent per session
+  const [showMaintenanceModal, setShowMaintenanceModal] = useState(() => {
+    try {
+      return sessionStorage.getItem('tronix_maintenance_dismissed') !== 'true';
+    } catch {
+      return true;
+    }
+  });
+
+  const handleCloseMaintenanceModal = () => {
+    setShowMaintenanceModal(false);
+    try {
+      sessionStorage.setItem('tronix_maintenance_dismissed', 'true');
+    } catch {
+      // ignore storage errors
+    }
+  };
   const isExcludedPage = location.pathname === '/login' || location.pathname === '/signup';
   const isStaffOrAuthPage =
     isExcludedPage ||
@@ -169,11 +187,11 @@ const AppContent = () => {
     <>
       <ScrollToTop />
       <AnalyticsTracker />
-      {/* Maintenance Notice Modal (Commented out for live ordering; re-enable when maintenance is required) */}
-      {/* <MaintenanceModal 
-        isOpen={showMaintenanceModal} 
-        onClose={handleCloseMaintenanceModal} 
-      /> */}
+      {/* Maintenance Notice Modal */}
+      <MaintenanceModal
+        isOpen={showMaintenanceModal}
+        onClose={handleCloseMaintenanceModal}
+      />
       <div className="min-h-screen bg-tronix-bg text-tronix-text font-sans selection:bg-tronix-primary selection:text-white flex flex-col">
         {!isExcludedPage && <Navbar />}
         <main className="flex-grow overflow-hidden">
